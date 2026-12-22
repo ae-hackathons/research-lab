@@ -386,6 +386,16 @@
       "</ul>" + ((detail.prereg.amendments || []).length ? "<p>Amendments: " + detail.prereg.amendments.map(function (a) { return "#" + a.n + " " + esc(a.text); }).join("; ") + "</p>" : "") + "</details>";
     if ((detail.signals || []).length) out += "<details open><summary>Signals (" + detail.signals.length + ")</summary><ul>" + detail.signals.map(function (s) {
       return "<li>" + badge(s.severity, s.severity) + " <b>" + esc(s.id) + "</b> " + esc(s.title) + ' <span class="sub">' + esc(s.detector) + " ▸ " + esc(s.suggested_move) + " · " + esc(s.state) + "</span></li>"; }).join("") + "</ul></details>";
+    var revs = detail.reviews || [];
+    if (revs.length) out += "<details open><summary>Reviews (" + revs.length + ")</summary><ul class=\"log\">" + revs.slice().reverse().map(function (r) {
+      var pts = r.points || [], answers = r.answers || {}, critic = r.critic_host || (pts.filter(function (x) { return x.host; })[0] || {}).host;
+      var verdict = r.state === "closed" ? badge(r.verdict, r.verdict === "pass" ? "supported" : r.verdict === "fail" ? "refuted" : r.verdict) : badge("open", "warn");
+      return "<li><b>" + esc(r.id) + "</b> " + esc(r.kind) + " review " + verdict + (critic ? ' <span class="sub">critic on ' + esc(critic) +
+        (r.work_host ? ", work on " + esc(r.work_host) : "") + "</span>" : "") + (pts.length ? "<ul>" + pts.map(function (x) {
+          return "<li>" + esc(x.id) + (x.blocking ? " (blocking)" : "") + " " + esc(x.text) + ' <span class="sub">' + esc(x.by) + "</span>" +
+            (answers[x.id] || []).map(function (a) { return '<div class="sub">Answer: ' + esc(a.text) + " (" + esc(a.by) + ")</div>"; }).join("") + "</li>";
+        }).join("") + "</ul>" : "") + (r.why ? '<div class="sub">' + esc(r.verdict) + ": " + esc(r.why) + "</div>" : "") + "</li>";
+    }).join("") + "</ul></details>";
     var log = detail.log || [];
     out += "<details><summary>Log (" + (detail.log_total || log.length) + ")</summary><ul class=\"log\">" + log.slice(-CAPS.log).reverse().map(function (e) {
       return "<li><span class=\"sub\">" + when(e.time) + "</span> " + badge(e.kind, "kind") + " " + md(e.text) + (e.by ? ' <span class="sub">' + esc(e.by) + "</span>" : "") + "</li>"; }).join("") +

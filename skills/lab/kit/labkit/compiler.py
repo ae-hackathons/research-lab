@@ -370,6 +370,7 @@ def exp_detail(home, c, ctx, signals):
     return {"card": card, "page": page, "log": log[-300:], "log_total": len(log), "facts": ctx["facts"].get(c["id"], {}),
             "prereg": pre, "template": {k: template.get(k) for k in ("name", "title", "summary", "validity", "design_fields")},
             "signals": [s for s in signals if s["target"] == c["id"]],
+            "reviews": [r for r in ctx["reviews"] if r.get("target") == c["id"]][-20:],
             "jobs": [j for j in ctx["jobs"] if j.get("exp") == c["id"]],
             "lease": next((l for l in ctx["leases"] if l["target"] == c["id"]), None)}
 

@@ -772,6 +772,7 @@ def load_review(home, vid):
         elif "close" in r:
             rev["state"] = "closed"
             rev["verdict"] = r["close"]["verdict"]
+            rev["why"] = r["close"].get("why", "")
             rev["closed"] = r.get("time", "")
             if r["close"].get("host"):
                 rev["critic_host"], rev["work_host"] = r["close"]["host"], r["close"].get("work_host", "")

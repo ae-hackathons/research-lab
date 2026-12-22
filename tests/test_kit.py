@@ -605,6 +605,17 @@ class TestOps(Base):
         self.assertNotIn("Private instruction here.", html)
         self.assertIn("LAB_SNAPSHOT", html)
 
+    def test_publish_excludes_the_labs_settings(self):
+        t = self.t
+        t.narrative()
+        t.ok("config", "agents.claude", '"/home/someone/bin/claude"')
+        t.ok("config", "compute.clusters.gpu", '{"host": "private-login-node", "submit": false}')
+        out = t.ok("publish")
+        html = Path(out.split(": ", 1)[1].splitlines()[0].strip()).read_text()
+        self.assertNotIn("/home/someone", html)
+        self.assertNotIn("private-login-node", html)
+        self.assertNotIn("lab setting", html)
+
 
 FAKE_CLAUDE = Path(__file__).resolve().parent / "fake_claude.py"
 

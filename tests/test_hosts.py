@@ -99,6 +99,20 @@ class TestHosts(Lab):
         events = [json.loads(x) for x in (t.lab_dir / "state" / "events.jsonl").read_text().splitlines()]
         self.assertTrue(any(e["kind"] == "Agent" and e.get("host") == "codex" for e in events))
 
+    def test_a_snapshot_shows_which_model_each_agent_ran_on(self):
+        from labkit.compiler import compile_home
+        from labkit.server import trim_state
+        t = self.t
+        nid = self.active()
+        t.ok("new", "e", "--title", "Does it hold?", "--narrative", nid)
+        t.ok("spawn", "runner", "E001", "--host", "codex")
+        self.wait_agents()
+        t.ok("agents")
+        rows = trim_state(t.lab, compile_home(t.home, write=False), "home")["operations"]["agents"]
+        self.assertEqual([(a["name"], a["host"]) for a in rows], [("runner-E001", "codex")])
+        self.assertNotIn("session_id", rows[0])  # the rest of an agent's details stay with the lab
+        self.assertNotIn("tokens", rows[0])
+
     def test_the_critic_is_the_other_model(self):
         t = self.t
         nid = self.active()
@@ -179,6 +193,39 @@ class TestHosts(Lab):
         from labkit.compiler import compile_home
         sig = [s for s in compile_home(t.home)["signals"] if s["detector"] == "same-model-review"]
         self.assertEqual([s["target"] for s in sig], [eid])
+
+    def test_the_page_shows_what_the_critic_said_and_on_which_model(self):
+        import shutil
+        from labkit.compiler import compile_home
+        from labkit.server import trim_state, _public_detail
+        t = self.t
+        nid = self.active()
+        eid = t.designed(nid)
+        runner = {"role": "runner", "agent": f"runner-{eid}", "env": {"LAB_HOST": "claude"}}
+        critic = {"role": "critic", "agent": f"critic-{eid}", "env": {"LAB_HOST": "codex"}}
+        t.ok("set", eid, "next", "Then more, sooner.", **runner)
+        vid = t.ok("review", "open", eid, "--kind", "result").split()[0]
+        t.ok("review", "point", vid, "The seeds share one <b>order</b>.", **critic)
+        t.ok("review", "answer", vid, "P1", "Shuffled per seed; it holds.", **runner)
+        t.ok("review", "close", vid, "pass", "Holds with the order shuffled.", **critic)
+        compile_home(t.home)
+        detail = json.loads((t.home.state_dir / "exp" / f"{eid}.json").read_text())
+        r = _public_detail(detail, False)["reviews"][0]
+        self.assertEqual((r["id"], r["verdict"], r["critic_host"], r["work_host"], r["why"]),
+                         (vid, "pass", "codex", "claude", "Holds with the order shuffled."))
+        self.assertEqual(r["answers"]["P1"][0]["text"], "Shuffled per seed; it holds.")
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        ui = Path(__file__).resolve().parent.parent / "skills" / "lab" / "kit" / "ui" / "views.js"
+        state = trim_state(t.lab, compile_home(t.home, write=False), "home")
+        js = (f"const V=require({json.dumps(str(ui))});"
+              f"process.stdout.write(V.experiment({json.dumps(state)},{json.dumps(detail)},{{}}))")
+        page = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+        self.assertIn("Reviews (1)", page)
+        self.assertIn("critic on codex, work on claude", page)
+        self.assertIn("The seeds share one &lt;b&gt;order&lt;/b&gt;.", page)
+        self.assertIn("Shuffled per seed; it holds.", page)
+        self.assertIn("Holds with the order shuffled.", page)
 
     def test_a_chat_and_a_headless_agent_never_work_one_line(self):
         t = self.t

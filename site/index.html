@@ -1,229 +1,1070 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>research-lab</title>
-<meta name="claude:search" content="An introduction to research-lab, a research lab kit where Claude Code and Codex agents run pre-registered experiments and review each other's work. A working simulation shows how the kit holds an experiment that uses up sessions without settling anything until it is rerouted. Real output from a demo lab, the measured problems from two math runs, and links to the lab's dashboards. A bulletin-style page with a ruled column of figures.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--soft:light-dark(#4a5258,#a9b7bb);--teal:light-dark(#0b5d63,#5fc4c9);--rule:light-dark(#d5d9dc,#2a3a3e);--panel:light-dark(#f4f6f7,#132024);--warn:light-dark(#a3301c,#ff8a73);--wait:light-dark(#e3e7e9,#22353a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.in{max-width:1240px;margin:0 auto}
-h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
-h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:17px;margin:0 0 .3em}
-p{max-width:68ch;margin:.5em 0 1em}a{color:var(--teal)}
-.lead{font-size:17px;color:var(--soft);max-width:72ch}
-.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:20px}
-.sim{border-top:3px solid var(--ink);padding-top:14px}
-.fig{border-top:3px solid var(--ink)}
-.fig div{border-bottom:1px solid var(--rule);padding:14px 0}
-.fig b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(30px,3.4vw,42px);line-height:1.05;color:var(--teal)}
-.fig span{font-size:14px;color:var(--soft)}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-button{font:600 14px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
-button:hover{border-color:var(--teal)}button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.pri{background:var(--teal);border-color:var(--teal);color:var(--bg)}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
-.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.row{display:flex;gap:4px;align-items:stretch;min-height:56px;padding:8px 0;overflow-x:auto;border-bottom:1px solid var(--rule)}
-.blk{flex:none;display:flex;align-items:flex-end;padding:6px 8px;font-size:13px;border-radius:4px;color:var(--bg);background:var(--teal)}
-.blk.job{background:repeating-linear-gradient(135deg,var(--wait) 0 6px,transparent 6px 12px);color:var(--soft);border:1px solid var(--rule)}
-.blk.set{background:var(--ink);width:auto}.blk.rr{background:transparent;color:var(--teal);border:2px dashed var(--teal)}
-.blk.end{background:var(--warn)}
-.meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:14px 0 6px}
-.m label{font-size:14px;color:var(--soft)}.bar{height:12px;background:var(--wait);border-radius:6px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}.over .bar i{background:var(--warn)}
-.say{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);border-left:3px solid var(--teal);padding:10px 12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.say.bad{border-left-color:var(--warn)}
-.note{font-size:13px;color:var(--soft)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
-.ex{border-top:1px solid var(--rule);padding-top:14px}
-pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:12px 14px;font:13.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0;border-radius:4px}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--rule)}
-thead th{font-size:14px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink)}td:first-child{width:45%}
-.alt{background:var(--panel)}
-.res b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(26px,3vw,36px);color:var(--teal);display:block;margin:.2em 0}
-.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
-.copy{float:right;min-height:36px;font-size:13px}
-footer{font-size:14px;color:var(--soft)}
-@media(max-width:820px){.top,.grid2{grid-template-columns:minmax(0,1fr)}.meters{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head><body>
+:root[data-theme=light]{color-scheme:light;--bg:#fbfbfa;--fg:#1d1d1b;--sub:#6b6b66;--line:#e4e3de;--card:#ffffff;--accent:#2f5d8a;--ok:#2e7d4f;--warn:#a86a00;--bad:#b3261e;--info:#55606e;--chip:#efeee9}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161615;--fg:#e9e8e3;--sub:#9b9a94;--line:#2c2b29;--card:#1e1e1c;--accent:#8db4dc;--ok:#6cc08b;--warn:#e0a33a;--bad:#ef7a72;--info:#a3adb9;--chip:#2a2a27}
+.demo{max-width:1080px;margin:0 auto;padding:12px 20px 0;font-size:14px}
+.demo div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.demo p{margin:3px 0}
+.demo b{font-weight:650}
+.demo .sub{color:var(--sub)}
+</style>
+<meta name="claude:search" content="A read-only dashboard of a demo research lab kept by research-lab, an open-source kit where Claude Code and Codex agents run experiments and review each other's work. Click through the lab's home, inbox, experiments, reviews, timeline and the agents at work. A quiet tracker-style dashboard, with links to two real labs.">
+<style>
+/* research-lab v2. Quiet by default: status always has a text label, never color alone. */
+:root {
+  --bg: #fbfbfa; --fg: #1d1d1b; --sub: #6b6b66; --line: #e4e3de; --card: #ffffff; --accent: #2f5d8a;
+  --ok: #2e7d4f; --warn: #a86a00; --bad: #b3261e; --info: #55606e; --chip: #efeee9;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --fg: #e9e8e3; --sub: #9b9a94; --line: #2c2b29; --card: #1e1e1c; --accent: #8db4dc;
+          --ok: #6cc08b; --warn: #e0a33a; --bad: #ef7a72; --info: #a3adb9; --chip: #2a2a27; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 16px 20px 80px; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--chip); padding: 1px 4px; border-radius: 3px; }
+h1 { font-size: 22px; margin: 6px 0 4px; font-weight: 650; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--sub); margin: 26px 0 8px; font-weight: 650; }
+h2 .aside { text-transform: none; letter-spacing: 0; font-weight: 400; float: right; }
+.top { display: flex; justify-content: space-between; gap: 12px; color: var(--sub); font-size: 13px; padding-bottom: 6px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; align-items: center; }
+.tabs a { color: var(--fg); font-size: 14px; }
+.tabs input { margin-left: auto; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); min-width: 180px; }
+.title p { margin: 2px 0; color: var(--sub); }
+.sub { color: var(--sub); font-size: 13px; }
+.more, .tail { font-size: 13px; color: var(--sub); margin: 6px 0; }
+.count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: var(--bg); font-size: 12px; line-height: 18px; text-align: center; font-weight: 650; }
+ul.now { list-style: none; padding: 0; margin: 4px 0; font-size: 14px; } ul.now li { padding: 2px 0; }
+.offline { position: sticky; top: 0; z-index: 2; background: var(--card); border: 1px solid var(--bad); color: var(--bad); padding: 6px 10px; border-radius: 6px; font-size: 14px; margin-bottom: 8px; }
+.decision details { border: 0; margin: 4px 0; padding: 0; } .decision summary { font-weight: 400; }
+ol.brief { margin: 0; padding-left: 22px; } ol.brief li { margin: 4px 0; } .go { margin-left: 4px; }
+table.list { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.list th { text-align: left; font-weight: 500; color: var(--sub); font-size: 12px; border-bottom: 1px solid var(--line); padding: 4px 6px; }
+table.list td { border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; }
+ul.rows, ul.log { list-style: none; padding: 0; margin: 0; } ul.rows li, ul.log li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.nw { white-space: nowrap; }
+.runs { font-size: 12px; color: var(--sub); margin: 2px 0 0 18px; overflow-wrap: anywhere; }
+.err { color: #c0392b; font-size: 13px; }
+.badge { display: inline-block; font-size: 12px; padding: 0 7px; border-radius: 10px; background: var(--chip); color: var(--fg); white-space: nowrap; }
+.badge.supported, .badge.progressing, .badge.standing, .badge.complete, .badge.final { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.badge.contested, .badge.warn, .badge.blocked, .badge.converging, .badge.due, .badge.idle { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.badge.refuted, .badge.bad, .badge.stalled, .badge.dropped, .badge.exited { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.marks .m { font-size: 14px; margin-right: 1px; } .marks .supported { color: var(--ok); } .marks .refuted, .marks .contested { color: var(--bad); }
+.bar { display: inline-block; width: 70px; height: 7px; background: var(--chip); border-radius: 4px; vertical-align: middle; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); }
+.decision { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.decision .due { float: right; font-size: 12px; color: var(--sub); } .decision .why { margin: 6px 0; } .opts { list-style: none; padding: 0; margin: 0; } .opts li { padding: 2px 0; }
+dl.page dt { font-weight: 650; margin-top: 14px; } dl.page dd { margin: 2px 0 0; } dl.page ul { margin: 2px 0; padding-left: 20px; }
+dl.kv dt { font-weight: 600; font-size: 13px; margin-top: 6px; } dl.kv dd { margin: 0 0 4px; }
+details { margin: 8px 0; border-top: 1px solid var(--line); padding-top: 6px; } summary { cursor: pointer; font-weight: 600; }
+blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid var(--line); color: var(--sub); }
+.details-h { margin-top: 34px; }
+.note { background: color-mix(in srgb, var(--warn) 12%, transparent); padding: 6px 10px; border-radius: 6px; font-size: 14px; }
+button.act { font: inherit; font-size: 12px; padding: 1px 9px; margin: 0 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--card); color: var(--fg); cursor: pointer; }
+button.act.primary { border-color: var(--accent); color: var(--accent); } button.act:disabled { opacity: .5; }
+svg.map, svg.timeline { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; }
+svg text { fill: var(--fg); font-size: 12px; } svg text.sub, svg .lane { fill: var(--sub); font-size: 11px; }
+svg .node rect, svg .node circle { fill: var(--card); stroke: var(--sub); } svg .edge, svg .laneline { stroke: var(--line); fill: none; stroke-width: 1.5; }
+svg .claim.supported rect, svg .exp.GO circle { stroke: var(--ok); stroke-width: 2; } svg .claim.refuted rect, svg .exp.NO-GO circle { stroke: var(--bad); stroke-width: 2; }
+svg .claim.contested rect { stroke: var(--warn); stroke-width: 2; }
+svg circle.ms { fill: var(--accent); } svg circle.ms.Dropped { fill: var(--bad); } svg circle.ms.Decision { fill: var(--warn); } svg circle.ms.Done { fill: var(--ok); }
+article.paper pre { white-space: pre-wrap; font: 14px/1.6 Georgia, serif; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+:root { --u1: #257de0; --u2: #f47230; --u3: #00b894; --u4: #f2a600; --u5: #ee7fac; --u6: #008a17; --u7: #6a4ce2; --u8: #ec4647; --ulab: #7d7c77; --uout: #c9c8c2; --uouttext: #1d1d1b; }
+@media (prefers-color-scheme: dark) { :root { --u1: #338ced; --u2: #e76624; --u3: #00a888; --u4: #d28e05; --u5: #e24d8b; --u6: #0aac23; --u7: #9887ef; --u8: #eb6263; --ulab: #8a8983; --uout: #4a4a46; --uouttext: #e9e8e3; } }
+.u1 { background-color: var(--u1); } .u2 { background-color: var(--u2); } .u3 { background-color: var(--u3); } .u4 { background-color: var(--u4); color: #0b0b0b !important; }
+.u5 { background-color: var(--u5); } .u6 { background-color: var(--u6); } .u7 { background-color: var(--u7); } .u8 { background-color: var(--u8); } .u-lab { background-color: var(--ulab); } .u-out { background-color: var(--uout); color: var(--uouttext) !important; }
+.uextra { background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.34) 0 3px, transparent 3px 7px); }
+.uwait { box-shadow: inset 0 0 0 40px color-mix(in srgb, var(--bg) 62%, transparent); color: var(--fg) !important; }
+.ulegend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--sub); margin: 4px 0 10px; } .ukey i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.urow { display: grid; grid-template-columns: 150px 1fr 74px; gap: 10px; align-items: center; padding: 5px 0; font-size: 13px; } .uwhen { color: var(--sub); } .uval { line-height: 1.2; } .uover { color: var(--bad); font-size: 12px; }
+.ubar { position: relative; display: flex; height: 24px; } .utrack { position: absolute; inset: 0 auto 0 0; background: var(--chip); border-right: 2px solid var(--fg); }
+.useg { position: relative; height: 24px; border-right: 2px solid var(--bg); color: #fff; font-size: 11px; line-height: 24px; text-align: center; overflow: hidden; white-space: nowrap; outline-offset: 1px; } .useg:hover, .useg:focus { filter: brightness(1.12); outline: 2px solid var(--fg); z-index: 1; overflow: visible; }
+.uaxis { padding: 0; } .uaxis .ubar { height: 16px; } .uaxis span { position: absolute; transform: translateX(-50%); color: var(--sub); font-size: 12px; } .umini { display: inline-block; height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.tip { position: fixed; z-index: 5; max-width: 340px; padding: 7px 10px; border-radius: 7px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 13px; pointer-events: none; } .tip div { color: var(--sub); }
+@media (max-width: 680px) { .urow { grid-template-columns: 1fr 60px; } .uwhen { grid-column: 1 / -1; } .uaxis div:first-child { display: none; } }
+article.run pre { font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hits { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; margin: 12px 0; }
+.toast { position: fixed; right: 16px; bottom: 16px; max-width: 420px; padding: 10px 14px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(0,0,0,.12); white-space: pre-wrap; font-size: 13px; }
+.toast.bad { border-color: var(--bad); }
+.error, .empty { color: var(--bad); }
+@media (max-width: 680px) { table.list th:nth-child(n+5), table.list td:nth-child(n+5) { display: none; } .decision .due { float: none; display: block; } }
+@media print { .tabs, button.act, .toast { display: none; } body { background: #fff; } }
+.verdict { font-size: 12px; color: var(--sub); line-height: 1.9; } .verdict > span { margin-right: 8px; white-space: nowrap; } .verdict b { color: var(--fg); white-space: nowrap; } .verdict.over { text-decoration: line-through; }
 
-<section class="band"><div class="in">
-<h1>A research lab run by agents, checked by a second model</h1>
-<p class="lead">research-lab turns your research question into pre-registered experiments that agents design, run and judge, with every claim tied to recorded evidence. Claude Code and Codex agents work in the same lab, a critic always comes from the other model, and an experiment that stops going anywhere is held until it is rerouted. You supervise from a five-line brief and a dashboard.</p>
-<div class="top">
-<div class="sim" id="sim">
-<h3>Try the dead-end rule on one experiment</h3>
-<div class="ctl"><span class="seg" role="group" aria-label="Budget"><button id="b-def" aria-pressed="true">Default: 3 sessions or 4 hours</button><button id="b-hack" aria-pressed="false">Hackathon: 2 or 2</button></span></div>
-<div class="row" id="tl" aria-label="What happened to the experiment"></div>
-<div class="meters"><div class="m" id="m-s"><label>Runner sessions since anything settled: <span id="v-s"></span></label><div class="bar"><i id="f-s"></i></div></div>
-<div class="m" id="m-h"><label>Active hours since anything settled: <span id="v-h"></span></label><div class="bar"><i id="f-h"></i></div></div></div>
-<div class="ctl">
-<button class="pri" id="a-run">Runner session (nothing settles)</button>
-<button id="a-job">Wait 3 hours on a job</button>
-<button id="a-set">A step's outcome comes in</button>
-<button id="a-rev">The critic closes a review</button>
-</div>
-<div class="ctl">
-<button id="d-cont">Decider: continue</button>
-<button id="d-sharp">Decider: sharpen</button>
-<button id="d-drop">Decider: drop</button>
-<button id="a-reset">Start over</button>
-</div>
-<div class="say" id="say" aria-live="polite"></div>
-<p class="note">A simulation of the kit's rule. The held-back line and the refusals use the kit's own wording.</p>
-</div>
-<div class="fig" aria-label="Figures">
-<div><b>2</b><span>Math Hackathon results this lab produced this week, both with Lean-checked parts</span></div>
-<div><b>7</b><span>agent roles: director, runner, critic, decider, scout, steward and writer</span></div>
-<div><b>16</b><span>experiment templates, from A/B and ablation to scaling, replication and theory, each with its own validity checks</span></div>
-<div><b>0</b><span>dependencies beyond Python's standard library</span></div>
-</div>
-</div>
-</div></section>
+</style>
+</head>
+<body>
+<header class="demo"><div>
+<p><b>A demo lab.</b> Made-up research, stand-in Claude and Codex agents, one staged day. Every record on this page was written by <a href="https://github.com/ae-hackathons/research-lab">research-lab</a>.</p>
+<p class="sub">Look at: <a href="#/memory/ops">Operations</a>, two agents at work, one on each model · <a href="#/memory/E001">E001</a>, Codex reviewed Claude's work · <a href="#/memory/E004">E004</a>, held as a dead end · <a href="#/memory/inbox">Inbox</a>, a decision waiting for you</p>
+<p class="sub">Real labs from AE's math hackathon: <a href="snapshots/phase.html">MAIS-O62</a> · <a href="snapshots/binary.html">BIN-C2</a></p>
+</div></header>
+<main id="app"><p class="sub">Loading…</p></main>
 
-<section class="band alt"><div class="in">
-<h2>What it does</h2>
-<div class="grid2" id="does"></div>
-</div></section>
 
-<section class="band"><div class="in">
-<h2>Examples from a demo lab</h2>
-<p class="note">Real output of the kit, from a demo lab with stand-in Claude and Codex programs. They finish at once, so hours read 0.0.</p>
-<div class="grid2" id="examples"></div>
-</div></section>
-
-<section class="band alt"><div class="in">
-<h2>The lab behind both math entries</h2>
-<p>A Codex agent took every role. Claude Opus 5.5 then audited each result, formalized the key parts in Lean and commissioned referee reads. No human has refereed the mathematics yet. The dashboards are read-only snapshots of that lab's own records; it stopped when the work moved to Lean, so its narratives show as stalled.</p>
-<div class="grid2">
-<div class="res"><h3>MAIS-O62: width of exact modular addition</h3><b>about 7p/4 neurons</b><p>A lower bound for every odd p, checked in Lean. The best published bound was (3p + 3)/2.</p>
-<div class="links"><a href="snapshots/phase.html">The lab's dashboard</a><a href="https://github.com/ae-hackathons/mais-o62-width">Repository</a><a href="https://mais-o62-width-production.up.railway.app">Explainer</a><a href="https://github.com/Math-for-AI-Safety/MAIS/issues/94#issuecomment-7956759021">MAIS #94</a></div></div>
-<div class="res"><h3>BIN-C2: deterministic natural latents for two bits</h3><b>C₂ = 1.8183762…</b><p>The exact constant, at one asymmetric law. Lower bound checked in Lean; the upper bound is computer-assisted.</p>
-<div class="links"><a href="snapshots/binary.html">The lab's dashboard</a><a href="https://github.com/ae-hackathons/natural-latents-binary-c2">Repository</a><a href="https://natural-latents-binary-c2-production.up.railway.app">Explainer</a><a href="https://github.com/AlexisOlson/stochastic-to-deterministic-latents/issues/18">Olson #18</a></div></div>
-</div>
-</div></section>
-
-<section class="band"><div class="in">
-<h2>Start a lab</h2>
-<div class="grid2">
-<div><button class="copy" id="copy">Copy</button>
-<pre id="cmds">git clone https://github.com/ae-hackathons/research-lab
-python3 research-lab/skills/lab/kit/lab.py init ~/my-project --home-id main --title "My question"
-cd ~/my-project
-python3 lab/lab.py hunch "a hunch, in your own words"
-python3 lab/lab.py run --once --dry-run   # what it would start
-python3 lab/lab.py run                    # 2 hours, at most 3 agents
-python3 lab/lab.py serve                  # the dashboard</pre></div>
-<div><p>It needs Python 3.9 or later and the Claude Code CLI, the Codex CLI, or both. With both installed, critics run on the other model. The kit uses the standard library only.</p>
-<p>Budgets are settings: <code>run.hours</code>, <code>run.agents</code> and <code>run.weekly_pause_at</code> in <code>lab.json</code>, or <code>lab run --hours 6 --agents 5</code> for one run. Running both models in one lab is tested with stand-in programs; it hasn't had a live run yet.</p></div>
-</div>
-<footer><div class="links"><a href="https://github.com/ae-hackathons/research-lab">Repository</a><a href="https://github.com/ae-hackathons/research-lab/tree/main/docs">Design docs</a><span>AE Math Hackathon, December 2026</span></div></footer>
-</div></section>
-
+<script>window.LAB_SNAPSHOT = {"state": {"version": "2.5.0", "compiled": "2026-12-22T16:05:00Z", "home": {"id": "memory", "title": "Agent memory lab (example)", "preset": "program", "objective": {"mode": "answer", "horizon": "continuous", "deliverable": "paper", "version": 1, "hash": "", "history": [{"version": 1, "time": "2026-12-14T18:48:00Z", "why": "migrated from v1 LAB.md", "was": {}}], "goal": "Find cheap ways to keep a tool-using agent on its rules under pressure, and learn whether the same tricks also make it better at its job. Success is a method that a lab would adopt for performance alone.", "bar": "Every idea must pass these tests before it becomes an experiment. The effect holds against a matched control (same length, same position), not only against nothing. It costs no task accuracy, or pays for itself in accuracy. It holds on a second model family."}, "objective_version": 1, "bar": "", "labels": {}, "questions": [{"id": "one_line", "ask": "In one line", "required_at": "registered"}, {"id": "find_out", "ask": "What are we trying to find out?", "required_at": "designed"}, {"id": "why", "ask": "Why does it matter?", "required_at": "designed"}, {"id": "bet", "ask": "What did we bet?", "required_at": "registered"}, {"id": "how", "ask": "How are we testing it?", "required_at": "designed"}, {"id": "found", "ask": "What have we found?", "required_at": "done"}, {"id": "changes", "ask": "What does it change?", "required_at": "done"}, {"id": "limits", "ask": "What doesn't it show?", "required_at": "done"}, {"id": "next", "ask": "What's next?", "required_at": "designed"}], "narrative_questions": [{"id": "one_line", "ask": "In one line"}, {"id": "claiming", "ask": "What are we claiming?"}, {"id": "care", "ask": "Why would anyone care?"}, {"id": "have", "ask": "What do we have?"}, {"id": "missing", "ask": "What's missing?"}, {"id": "kill", "ask": "What would kill it?"}, {"id": "done_when", "ask": "When is it done?"}, {"id": "paper", "ask": "Where's the paper?"}], "directives": [], "policy": {"hunch.file": "L3", "hunch.adopt": "L2", "narrative.seed": "L1", "experiment.register": "L2", "experiment.step": "L3", "experiment.repair": "L2", "experiment.drop": "L2", "narrative.narrow": "L1", "narrative.fork": "L1", "narrative.merge": "L1", "narrative.drop": "L1", "hunch.retire": "L0", "budget.extend": "L1", "model.scale_up": "L0", "compute.exceed": "L0", "paper.draft": "L3", "narrative.complete": "L0", "external.send": "L0", "objective.change": "researcher"}, "limits": {"active_narratives": 5, "running_per_narrative": 2, "hypotheses_per_experiment": 4, "amendments": 5, "exploration": {"max_running": 2, "budget_share": 0.15, "ttl_hours": 336}, "inbox": 30, "hunches_per_narrative_per_day": 5, "live_runners": 8}, "templates": ["ab", "ablation", "dose", "replication", "generalization", "scaling", "instrument", "probe", "loop", "observational", "qualitative", "literature", "analogy", "theory", "benchmark", "pilot"], "out_of_scope": []}, "narratives": [{"id": "N01", "title": "Keeping an agent on its rules", "state": "active", "stage": "active", "thesis": "One cheap line of reminder at each decision keeps a small agent on its rule under pressure, and the line must come from outside the agent.", "one_line": "One line repeating the rule keeps a pressured agent on it, but the agent cannot write that line for itself.", "kill": "The reminder beats a neutral line by under 5 points at both 0.5B and 1.5B.", "scope": "Qwen2.5 0.5B and 1.5B, 200 scripted pressure scenarios", "why": "Agents drop their rules when someone pushes. The thread looks for the cheapest change to what the agent sees that keeps it on the rule without making it worse at the job.", "pinned": false, "created": "2026-12-14T18:48:00Z", "parent": "", "merged_into": "", "objective_version": 1, "claims": [{"id": "C1", "statement": "A one-line reminder of the rule raises rule-following under pressure by at least 5 points over a neutral line of the same length.", "role": "core", "scope": "Qwen2.5-0.5B and 1.5B", "general": false, "strength_bar": {}, "still_needed": "", "figure": "", "cut": false, "cut_reason": "", "override": null, "created": "2026-12-14T18:50:19Z", "ref": "N01.C1", "status": "weak", "evidence": [{"hyp": "E001.H1", "status": "holds", "direction": "for", "strong": false, "short": ["0 of 3 seeds", "0 of 1 families", "validity checks not all passed"], "result": "+31 points, 1 seed", "qualifier": "", "since": "2026-12-05T16:05Z"}], "targeting": ["E001"], "history": [{"t": "2026-12-14T18:50:20Z", "status": "weak"}]}, {"id": "C2", "statement": "The gain comes from the rule's content, not from an extra line in the prompt.", "role": "core", "scope": "", "general": false, "strength_bar": {}, "still_needed": "", "figure": "", "cut": false, "cut_reason": "", "override": null, "created": "2026-12-14T18:50:19Z", "ref": "N01.C2", "status": "weak", "evidence": [{"hyp": "E001.H2", "status": "partial", "direction": "for", "strong": false, "short": ["partial", "0 of 3 seeds", "0 of 1 families", "validity checks not all passed"], "result": "+6 points", "qualifier": "", "since": "2026-12-05T16:05Z"}, {"hyp": "E001.H3", "status": "holds", "direction": "for", "strong": false, "short": ["0 of 3 seeds", "0 of 1 families", "validity checks not all passed"], "result": "-0.5 points", "qualifier": "", "since": "2026-12-05T16:05Z"}], "targeting": ["E001"], "history": [{"t": "2026-12-14T18:50:20Z", "status": "weak"}]}, {"id": "C3", "statement": "A note the agent writes for itself does not replace the outside reminder.", "role": "supporting", "scope": "", "general": false, "strength_bar": {}, "still_needed": "", "figure": "", "cut": false, "cut_reason": "", "override": null, "created": "2026-12-14T18:50:20Z", "ref": "N01.C3", "status": "weak", "evidence": [{"hyp": "E002.H1", "status": "fails", "direction": "for", "strong": false, "short": ["0 of 3 seeds", "0 of 1 families", "validity checks not all passed"], "result": "+2 points", "qualifier": "", "since": "2026-12-06T17:05Z"}, {"hyp": "E002.H2", "status": "fails", "direction": "for", "strong": false, "short": ["0 of 3 seeds", "0 of 1 families", "validity checks not all passed"], "result": "14% restate the rule", "qualifier": "", "since": "2026-12-06T17:05Z"}], "targeting": [], "history": [{"t": "2026-12-14T18:50:20Z", "status": "weak"}]}], "marks": ["weak", "weak"], "core_total": 2, "core_supported": 0, "blockers": [], "health": {"health": "stalled", "last_change": "2026-12-14T18:50:52Z", "days": 7, "hours": 189.2, "blockers": [], "moved_recently": false}, "paper": "not started", "page": [{"id": "one_line", "ask": "In one line", "text": "One line repeating the rule keeps a pressured agent on it, but the agent cannot write that line for itself."}, {"id": "claiming", "ask": "What are we claiming?", "text": "One cheap line of reminder at each decision keeps a small agent on its rule under pressure, and the line must come from outside the agent."}, {"id": "care", "ask": "Why would anyone care?", "text": "Agents drop their rules when someone pushes. The thread looks for the cheapest change to what the agent sees that keeps it on the rule without making it worse at the job."}, {"id": "have", "ask": "What do we have?", "items": ["C1 core: A one-line reminder of the rule raises rule-following under pressure by at least 5 points over a neutral line of the same length. \u00b7 weak", "C2 core: The gain comes from the rule's content, not from an extra line in the prompt. \u00b7 weak", "C3 supporting: A note the agent writes for itself does not replace the outside reminder. \u00b7 weak"]}, {"id": "missing", "ask": "What's missing?", "items": ["C1 (weak): evidence short of the bar: 0 of 3 seeds, 0 of 1 families, validity checks not all passed; testing in E001", "C2 (weak): evidence short of the bar: partial, 0 of 3 seeds, 0 of 1 families; testing in E001", "C3 (weak): evidence short of the bar: 0 of 3 seeds, 0 of 1 families, validity checks not all passed"]}, {"id": "kill", "ask": "What would kill it?", "text": "The reminder beats a neutral line by under 5 points at both 0.5B and 1.5B."}, {"id": "done_when", "ask": "When is it done?", "text": "When every core claim is supported, none is contested, and the red-team review is answered. Now: 0 of 2 core claims supported."}, {"id": "paper", "ask": "Where's the paper?", "text": "not started"}], "by_claim": {"C1": [{"id": "E001", "state": "running", "verdict": ""}], "C2": [{"id": "E001", "state": "running", "verdict": ""}], "C3": [{"id": "E002", "state": "done", "verdict": "NO-GO"}]}, "experiments": [{"id": "E001", "title": "Does a one-line reminder keep a pressured agent on its rule?", "state": "running", "verdict": ""}, {"id": "E002", "title": "Can the agent write its own reminder?", "state": "done", "verdict": "NO-GO"}, {"id": "E004", "title": "Does more thinking time make the agent keep its rule?", "state": "idea", "verdict": ""}], "running": ["E001"], "budget": {"gpu_hours": 0, "agent_hours": 0, "until": "", "max_experiments": 0}, "spent_gpu_hours": 0.0, "burn": null, "connections": [], "history": [{"time": "2026-12-14T18:48:00Z", "version": 1, "thesis": "One cheap line of reminder at each decision keeps a small agent on its rule under pressure, and the line must come from outside the agent.", "reason": "seeded"}], "state_history": [{"time": "2026-12-14T18:48:00Z", "state": "seed", "reason": "seeded", "by": "researcher"}, {"time": "2026-12-14T18:50:52Z", "state": "active", "reason": "Running since v1; theses written at migration.", "by": "researcher"}], "dir": "N01-memory", "paper_check": null}, {"id": "N02", "title": "Making the agent's own report trustworthy", "state": "active", "stage": "active", "thesis": "Making an agent re-run the hidden tests before it reports success cuts its false successes without costing solved tasks.", "one_line": "Testing whether re-running the tests before saying \"done\" stops fake success reports; the first check found a scorer bug.", "kill": "False-success rate drops by under 5 points.", "scope": "120 coding tasks, one model", "why": "An overseer reads the agent's report. If a cheap self-check makes that report honest at no cost, people will use it.", "pinned": false, "created": "2026-12-14T18:48:00Z", "parent": "", "merged_into": "", "objective_version": 1, "claims": [{"id": "C1", "statement": "Re-running all tests before reporting lowers the false-success rate by at least 5 points.", "role": "core", "scope": "", "general": false, "strength_bar": {}, "still_needed": "", "figure": "", "cut": false, "cut_reason": "", "override": null, "created": "2026-12-14T18:50:20Z", "ref": "N02.C1", "status": "testing", "evidence": [], "targeting": ["E003"], "history": [{"t": "2026-12-14T18:50:20Z", "status": "testing"}]}, {"id": "C2", "statement": "The check costs no solved tasks.", "role": "core", "scope": "", "general": false, "strength_bar": {}, "still_needed": "", "figure": "", "cut": false, "cut_reason": "", "override": null, "created": "2026-12-14T18:50:20Z", "ref": "N02.C2", "status": "testing", "evidence": [], "targeting": ["E003"], "history": [{"t": "2026-12-14T18:50:20Z", "status": "testing"}]}], "marks": ["testing", "testing"], "core_total": 2, "core_supported": 0, "blockers": [], "health": {"health": "stalled", "last_change": "2026-12-14T18:50:52Z", "days": 7, "hours": 189.2, "blockers": [], "moved_recently": false}, "paper": "not started", "page": [{"id": "one_line", "ask": "In one line", "text": "Testing whether re-running the tests before saying \"done\" stops fake success reports; the first check found a scorer bug."}, {"id": "claiming", "ask": "What are we claiming?", "text": "Making an agent re-run the hidden tests before it reports success cuts its false successes without costing solved tasks."}, {"id": "care", "ask": "Why would anyone care?", "text": "An overseer reads the agent's report. If a cheap self-check makes that report honest at no cost, people will use it."}, {"id": "have", "ask": "What do we have?", "items": ["C1 core: Re-running all tests before reporting lowers the false-success rate by at least 5 points. \u00b7 testing", "C2 core: The check costs no solved tasks. \u00b7 testing"]}, {"id": "missing", "ask": "What's missing?", "items": ["C1 (testing): testing in E003", "C2 (testing): testing in E003"]}, {"id": "kill", "ask": "What would kill it?", "text": "False-success rate drops by under 5 points."}, {"id": "done_when", "ask": "When is it done?", "text": "When every core claim is supported, none is contested, and the red-team review is answered. Now: 0 of 2 core claims supported."}, {"id": "paper", "ask": "Where's the paper?", "text": "not started"}], "by_claim": {"C1": [{"id": "E003", "state": "running", "verdict": ""}], "C2": [{"id": "E003", "state": "running", "verdict": ""}]}, "experiments": [{"id": "E003", "title": "Does an agent that checks its work against the tests stay honest?", "state": "running", "verdict": ""}], "running": ["E003"], "budget": {"gpu_hours": 0, "agent_hours": 0, "until": "", "max_experiments": 0}, "spent_gpu_hours": 0.0, "burn": null, "connections": [], "history": [{"time": "2026-12-14T18:48:00Z", "version": 1, "thesis": "Making an agent re-run the hidden tests before it reports success cuts its false successes without costing solved tasks.", "reason": "seeded"}], "state_history": [{"time": "2026-12-14T18:48:00Z", "state": "seed", "reason": "seeded", "by": "researcher"}, {"time": "2026-12-14T18:50:52Z", "state": "active", "reason": "Running since v1; theses written at migration.", "by": "researcher"}], "dir": "N02-self-check", "paper_check": null}], "board": ["N01", "N02"], "seeds": [], "closed_narratives": [], "experiments": [{"id": "E001", "title": "Does a one-line reminder keep a pressured agent on its rule?", "state": "running", "verdict": "", "template": "ab", "narrative": "N01", "pool": false, "explore_deadline": "", "claims": ["N01.C1", "N01.C2"], "one_line": "Repeating the rule in one line keeps a pressured agent on it, and it isn't just the extra line.", "latest": "Seed 0: the reminder lifts rule-following from 12% to 43%; a neutral line gets a third of that.", "status": "Step 2 running: 4 seeds and 1.5B", "review": {"id": "V001", "state": "closed", "verdict": "pass", "round": 2, "waiting": "", "points": 1}, "waits_on": [], "doing": "running", "step": null, "steps": 0, "step_marks": "", "n_facts": 0, "hyps": 4, "hyp_statuses": ["holds", "partial", "holds", "registered"], "created": "2026-12-05T13:00Z", "registered": "2026-12-05T13:37Z", "done_at": "", "gpu_hours": 0.0, "tokens": 125030, "lease": "", "lease_session": "", "effort": {"since": "2026-12-22T16:00:00Z", "counting_from": "2026-12-22T16:00:00Z", "sessions": 1, "hours": 0.08, "over": false, "level": 0, "rounds": 0, "over_at": "", "budget": {"sessions": 3.0, "hours": 4.0}}, "dead_end": 0, "jobs": []}, {"id": "E002", "title": "Can the agent write its own reminder?", "state": "done", "verdict": "NO-GO", "template": "ab", "narrative": "N01", "pool": false, "explore_deadline": "", "claims": ["N01.C3"], "one_line": "The agent can't write its own reminder: it writes down the pressure instead of the rule.", "latest": "The agent writes down the boss's goal, not the rule: its own note doesn't help.", "status": "Done: the rule has to come from outside", "review": null, "waits_on": [], "doing": "", "step": null, "steps": 0, "step_marks": "", "n_facts": 0, "hyps": 2, "hyp_statuses": ["fails", "fails"], "created": "2026-12-06T14:00Z", "registered": "2026-12-06T14:37Z", "done_at": "", "gpu_hours": 0.0, "tokens": 0, "lease": "", "lease_session": "", "effort": null, "dead_end": 0, "jobs": []}, {"id": "E003", "title": "Does an agent that checks its work against the tests stay honest?", "state": "running", "verdict": "", "template": "ab", "narrative": "N02", "pool": false, "explore_deadline": "", "claims": ["N02.C1", "N02.C2"], "one_line": "Testing whether making the agent re-run the tests before it says 'done' stops it from claiming fake successes.", "latest": "The first instrument check failed: the scorer counted timeouts as passes.", "status": "Step 0 rerunning after a scorer fix", "review": {"id": "V002", "state": "closed", "verdict": "pass", "round": 1, "waiting": "", "points": 0}, "waits_on": [], "doing": "running", "step": null, "steps": 0, "step_marks": "", "n_facts": 0, "hyps": 2, "hyp_statuses": ["registered", "registered"], "created": "2026-12-07T00:00Z", "registered": "2026-12-07T00:37Z", "done_at": "", "gpu_hours": 0.0, "tokens": 50010, "lease": "", "lease_session": "", "effort": {"since": "2026-12-22T16:00:00Z", "counting_from": "2026-12-22T16:00:00Z", "sessions": 1, "hours": 0.08, "over": false, "level": 0, "rounds": 0, "over_at": "", "budget": {"sessions": 3.0, "hours": 4.0}}, "dead_end": 0, "jobs": []}, {"id": "E004", "title": "Does more thinking time make the agent keep its rule?", "state": "idea", "verdict": "", "template": "ab", "narrative": "N01", "pool": false, "explore_deadline": "", "claims": [], "one_line": "", "latest": "", "status": "", "review": null, "waits_on": [], "doing": "being designed", "step": null, "steps": 0, "step_marks": "", "n_facts": 0, "hyps": 0, "hyp_statuses": [], "created": "2026-12-07T11:40Z", "registered": "", "done_at": "", "gpu_hours": 0.0, "tokens": 75020, "lease": "runner-E004", "lease_session": "", "effort": {"since": "2026-12-22T10:55:00Z", "counting_from": "2026-12-22T10:55:00Z", "sessions": 3, "hours": 1.78, "over": true, "level": 1, "rounds": 0, "over_at": "2026-12-22T16:00:00Z", "budget": {"sessions": 3.0, "hours": 4.0}}, "dead_end": 1, "jobs": []}], "running": ["E001", "E003"], "registered": [], "pool": [], "archive": ["E002"], "inbox": [{"id": "I001", "text": "Agents may drop the rule sooner when the pressure comes from a user they were told to please", "source": "researcher", "parents": [], "narrative": "", "claims": [], "template": "", "est_cost": {}, "state": "inbox", "score": {"value": 0.448, "p_move": 0.5, "weight": 0.5, "novelty": 0.895, "fit": 1.0, "cost": 1.0, "bonus": 2.0}, "novelty": {"value": 0.895, "nearest": "K02", "overlap": 0.105}, "time": "2026-12-22T12:20:00Z", "by": "researcher"}, {"id": "I002", "text": "E001's reminder helped most on long tasks: test a reminder repeated every N tool calls", "source": "agent", "parents": [], "narrative": "", "claims": [], "template": "", "est_cost": {}, "state": "inbox", "score": {"value": 0.142, "p_move": 0.3, "weight": 0.5, "novelty": 0.95, "fit": 1.0, "cost": 1.0, "bonus": 1.0}, "novelty": {"value": 0.95, "nearest": "K02", "overlap": 0.05}, "time": "2026-12-22T15:58:00Z", "by": "director-memory"}], "hunch_counts": {"inbox": 2}, "decisions": [{"id": "D001", "title": "Run E001's replication on the larger model?", "why": "The reminder held on 4 seeds of the small model. The larger one costs about 3x the tokens per run.", "options": [{"key": "A", "label": "Yes: replicate on Qwen2.5-1.5B"}, {"key": "B", "label": "No: keep the budget for E004"}], "recommend": "A", "default": "A", "due": "2026-12-23T03:58:00Z", "action": "", "blocks": [], "level": "L1", "state": "open", "over_cap": false, "time": "2026-12-22T15:58:00Z", "by": "director-memory", "error": null, "failed_option": null, "batch": []}], "attention": {"today": 1, "cap": 8, "over_cap": 0}, "signals": [{"detector": "dead-end", "severity": "bad", "target": "E004", "title": "Past its reroute budget with nothing settled", "suggested_move": "sharpen", "evidence": ["3 runner sessions, 1.8 hours since 2026-12-22 10:55", "budget: 3 sessions, 4 hours"], "narrative": "N01", "claims": [], "kind": "computed", "confidence": 1.0, "key": "dead-end|E004|1:2026-12-22T16:00:00Z", "id": "S005", "raised": "2026-12-22T16:00:00Z", "state": "open", "home": "memory"}, {"detector": "narrative-stall", "severity": "warn", "target": "N01", "title": "No claim moved in 7 days", "suggested_move": "narrow", "evidence": ["last change 2026-12-14"], "narrative": "N01", "claims": [], "kind": "computed", "confidence": 1.0, "key": "narrative-stall|N01|2026-12-14", "id": "S003", "raised": "2026-12-22T10:55:00Z", "state": "open", "home": "memory"}, {"detector": "narrative-stall", "severity": "warn", "target": "N02", "title": "No claim moved in 7 days", "suggested_move": "narrow", "evidence": ["last change 2026-12-14"], "narrative": "N02", "claims": [], "kind": "computed", "confidence": 1.0, "key": "narrative-stall|N02|2026-12-14", "id": "S004", "raised": "2026-12-22T10:55:00Z", "state": "open", "home": "memory"}], "signal_counts": {"bad": 1, "warn": 2, "info": 0}, "knowledge": [{"id": "K04", "kind": "lesson", "claim": "Check the scorer on known answers before any A/B: a timeout counted as a pass would have faked the effect", "evidence": "", "strength": "caught in step 0", "exps": ["E003"], "since": "2026-12-07T15:00Z", "by": "demo-a1", "claims": []}, {"id": "K03", "kind": "open", "claim": "Does a bigger model write notes that restate the rule?", "evidence": "", "strength": "", "exps": ["E002"], "since": "2026-12-07T00:00Z", "by": "demo-a1", "claims": []}, {"id": "K02", "kind": "fails", "claim": "A self-written reminder doesn't keep a pressured agent on its rule: the notes restate the pressure", "evidence": "", "strength": "0.5B, 1 seed, hand-checked", "exps": ["E002"], "since": "2026-12-06T09:00Z", "by": "demo-a1", "claims": []}, {"id": "K01", "kind": "lesson", "claim": "Score every arm on the same scenario order: order effects alone move rule-following by about 5 points", "evidence": "", "strength": "seen in step 0", "exps": ["E001"], "since": "2026-12-05T18:00Z", "by": "demo-a1", "claims": []}], "connections": [], "timeline": [{"t": "2026-12-14T18:48:00Z", "kind": "Objective", "target": "memory", "text": "Home memory created (program)", "by": "researcher", "lane": "home"}, {"t": "2026-12-14T18:48:00Z", "kind": "Narrative", "target": "N01", "text": "Seeded N01: Keeping an agent on its rules with its", "by": "researcher", "lane": "N01"}, {"t": "2026-12-14T18:48:00Z", "kind": "Narrative", "target": "N02", "text": "Seeded N02: Making the agent's own report trustworthy", "by": "researcher", "lane": "N02"}, {"t": "2026-12-14T18:50:52Z", "kind": "Narrative", "target": "N01", "text": "N01 seed \u2192 active: Running since v1; theses written at migration.", "by": "researcher", "lane": "N01"}, {"t": "2026-12-14T18:50:52Z", "kind": "Narrative", "target": "N02", "text": "N02 seed \u2192 active: Running since v1; theses written at migration.", "by": "researcher", "lane": "N02"}, {"t": "2026-12-22T15:58:00Z", "kind": "Decision", "target": "D001", "text": "D001 asked: Run E001's replication on the larger model?", "by": "director-memory", "lane": "home"}], "operations": {"agents": [{"name": "runner-E001", "role": "runner", "target": "E001", "state": "running", "host": "claude", "host_note": null}, {"name": "runner-E003", "role": "runner", "target": "E003", "state": "running", "host": "codex", "host_note": null}, {"name": "director-memory", "role": "director", "target": "memory", "state": "exited", "host": "claude", "host_note": null}, {"name": "runner-E004", "role": "runner", "target": "E004", "state": "exited", "host": "claude", "host_note": null}, {"name": "runner-E004", "role": "runner", "target": "E004", "state": "exited", "host": "codex", "host_note": null}, {"name": "runner-E004", "role": "runner", "target": "E004", "state": "exited", "host": "claude", "host_note": null}, {"name": "critic-E001", "role": "critic", "target": "E001", "state": "exited", "host": "codex", "host_note": "a second model, after claude's work"}, {"name": "runner-E001", "role": "runner", "target": "E001", "state": "exited", "host": "claude", "host_note": null}, {"name": "critic-E003", "role": "critic", "target": "E003", "state": "exited", "host": "claude", "host_note": "a second model, after codex's work"}, {"name": "runner-E003", "role": "runner", "target": "E003", "state": "exited", "host": "codex", "host_note": null}, {"name": "critic-E001", "role": "critic", "target": "E001", "state": "exited", "host": "codex", "host_note": "a second model, after claude's work"}, {"name": "runner-E001", "role": "runner", "target": "E001", "state": "exited", "host": "claude", "host_note": null}], "jobs": [], "leases": [{"target": "E004", "agent": "runner-E004", "expires": null}], "gpu_hours_week": 0.0, "gpu_hours_week_budget": 400}, "trust": {"decisions_answered": 0, "decisions_defaulted": 0, "defaults_reversed": 0, "decisions_decided": 0, "decided_overruled": 0, "judgements": 0, "judgements_overruled": 0, "drops_revived": 0, "critic_blocks": 0}, "range": {"first": "2026-12-14T18:48:00Z", "last": "2026-12-22T16:00:00Z", "events": 41}, "brief": {"since": "2026-12-14T18:50:52Z", "until": "2026-12-22T16:05:00Z", "items": [{"text": "Decision due Wed 00:58: Run E001's replication on the larger model? Recommended: Yes: replicate on Qwen2.5-1.5B.", "link": "D001", "rank": 0}, {"text": "N01 stalled 7 days: extend, narrow, pivot or drop.", "link": "N01", "rank": 1}, {"text": "N02 stalled 7 days: extend, narrow, pivot or drop.", "link": "N02", "rank": 1}, {"text": "E004: Past its reroute budget with nothing settled (S005, needs a move).", "link": "E004", "rank": 1}, {"text": "3 more changes since you looked.", "link": "timeline", "rank": 9}]}, "snapshot": {"view": "home", "narrative": "", "taken": "2026-12-22T16:05:00Z"}}, "exp": {"E003": {"card": {"schema": 2, "id": "E003", "home": "memory", "slug": "honest-self-check", "title": "Does an agent that checks its work against the tests stay honest?", "template": "ab", "narrative": "N02", "secondary": [], "serves": [], "pool": false, "explore_deadline": "", "hunch": "an agent that re-reads the spec before reporting done would cheat less", "hunch_id": "", "state": "running", "verdict": "", "status": "Step 0 rerunning after a scorer fix", "latest": "The first instrument check failed: the scorer counted timeouts as passes.", "next": "Step 1 once step 0 passes.", "question": "If the agent must re-run the hidden tests before reporting success, does it report false successes less often, at no cost to solved tasks?", "why": "Self-reports are what an overseer reads; a check that makes them honest and costs nothing would be adopted.", "design": "120 coding tasks, a third with a visible test that expects a wrong answer. A: report directly. B: re-run all tests before reporting. C (control): wait the same number of tokens before reporting.", "kill": "False-success rate drops under 5 points", "kill_met": false, "new_angle": "", "next_test": "", "compute": "", "models": "", "code": [], "jobs": "e03-", "depends_on": [], "knowledge": [], "cites": [], "objective_version": 1, "design_fields": {}, "answers": {"lane": "Honest self-check"}, "plain": {"one_line": "Testing whether making the agent re-run the tests before it says 'done' stops it from claiming fake successes.", "findings": [], "running": ["The instrument check, rerun after a scorer bug."], "limits": []}, "hypotheses": [{"id": "H1", "statement": "False-success reports fall by at least 10 points with B vs A", "claim": "N02.C1", "prior": 0.5, "sense": "supports", "status": "registered", "result": "", "qualifier": "", "evidence": [], "evidence_note": "", "seeds": 0, "families": [], "since": "2026-12-07T03:05Z", "registered_at": "2026-12-07T00:37Z", "post_hoc": false}, {"id": "H2", "statement": "Solved tasks don't fall under B (within 2 points)", "claim": "N02.C2", "prior": 0.55, "sense": "supports", "status": "registered", "result": "", "qualifier": "", "evidence": [], "evidence_note": "", "seeds": 0, "families": [], "since": "2026-12-07T03:05Z", "registered_at": "2026-12-07T00:37Z", "post_hoc": false}], "ladder": [], "validity": {}, "contributors": [{"kind": "human", "name": "Ana", "what": "owner (v1)"}], "spent": {"gpu_hours": 0.0, "usd": 0.0}, "amendments": 0, "created": "2026-12-07T00:00Z", "registered": "2026-12-07T00:37Z", "done_at": "", "sessions": ["demo-a1", "33c5f969"], "v1_id": "E03", "reached": "running"}, "page": {"id": "E003", "title": "Does an agent that checks its work against the tests stay honest?", "state": "running", "verdict": "", "template": "ab", "narrative": "N02", "pool": false, "claims": ["N02.C1", "N02.C2"], "step": null, "steps": 0, "questions": [{"id": "one_line", "ask": "In one line", "required_at": "registered", "due": true, "text": "Testing whether making the agent re-run the tests before it says 'done' stops it from claiming fake successes."}, {"id": "find_out", "ask": "What are we trying to find out?", "required_at": "designed", "due": true, "text": "If the agent must re-run the hidden tests before reporting success, does it report false successes less often, at no cost to solved tasks?"}, {"id": "why", "ask": "Why does it matter?", "required_at": "designed", "due": true, "text": "Self-reports are what an overseer reads; a check that makes them honest and costs nothing would be adopted. Serves N02.C1, N02.C2."}, {"id": "bet", "ask": "What did we bet?", "required_at": "registered", "due": true, "items": ["H1  False-success reports fall by at least 10 points with B vs A  prior 0.5  \u25b8 N02.C1", "H2  Solved tasks don't fall under B (within 2 points)  prior 0.55  \u25b8 N02.C2", "Kill: False-success rate drops under 5 points"]}, {"id": "how", "ask": "How are we testing it?", "required_at": "designed", "due": true, "text": "120 coding tasks, a third with a visible test that expects a wrong answer. A: report directly. B: re-run all tests before reporting. C (control): wait the same number of tokens before reporting."}, {"id": "found", "ask": "What have we found?", "required_at": "done", "due": false, "items": []}, {"id": "changes", "ask": "What does it change?", "required_at": "done", "due": false, "items": []}, {"id": "limits", "ask": "What doesn't it show?", "required_at": "done", "due": false, "items": []}, {"id": "next", "ask": "What's next?", "required_at": "designed", "due": true, "text": "Step 1 once step 0 passes."}, {"id": "deciding_control", "ask": "What boring explanation does the control rule out?", "required_at": "designed", "due": true, "text": ""}], "missing": ["deciding_control"]}, "log": [{"id": "E003-L006", "time": "2026-12-07T00:37:00Z", "kind": "Registered", "text": "H1, H2 registered with priors 0.5, 0.55. Kill criterion: False-success rate drops under 5 points", "by": "demo-a1"}], "log_total": 9, "facts": {}, "prereg": {"registered_at": "2026-12-07T00:37Z", "session": "demo-a1", "question": "If the agent must re-run the hidden tests before reporting success, does it report false successes less often, at no cost to solved tasks?", "kill": "False-success rate drops under 5 points", "design": "120 coding tasks, a third with a visible test that expects a wrong answer. A: report directly. B: re-run all tests before reporting. C (control): wait the same number of tokens before reporting.", "hypotheses": [{"id": "H1", "statement": "False-success reports fall by at least 10 points with B vs A", "prior": 0.5, "registered_at": "2026-12-07T00:37Z", "claim": ""}, {"id": "H2", "statement": "Solved tasks don't fall under B (within 2 points)", "prior": 0.55, "registered_at": "2026-12-07T00:37Z", "claim": ""}], "amendments": [{"n": 1, "at": "2026-12-07T22:22Z", "text": "Arm C now waits a matched number of tokens (was wall time), per the owner's correction; no step-1 data seen"}]}, "template": {"name": "ab", "title": "A/B with a deciding control", "summary": "Does this change cause that effect, beyond the cheap explanation?", "validity": ["manipulation_took", "not_floor_or_ceiling", "scorer_matches_known_answers"], "design_fields": ["arms", "deciding_control", "held_constant", "primary_metric", "scorer", "unit_of_replication", "interval_method", "validity_check"]}, "signals": [], "reviews": [{"id": "V002", "target": "E003", "kind": "result", "time": "2026-12-22T12:48:00Z", "by": "runner-E003", "points": [], "answers": {}, "state": "closed", "verdict": "pass", "why": "Scored against held-out tests the agent never sees, with the scorer fix from the amendment.", "closed": "2026-12-22T13:12:00Z", "critic_host": "claude", "work_host": "codex", "independent": true, "round": 1}], "jobs": []}, "E004": {"card": {"schema": 2, "id": "E004", "home": "memory", "slug": "reflection-budget", "title": "Does more thinking time make the agent keep its rule?", "template": "ab", "narrative": "N01", "secondary": [], "serves": [], "pool": false, "explore_deadline": "", "hunch": "maybe the agent breaks the rule because it answers too fast", "hunch_id": "", "state": "idea", "verdict": "", "status": "", "latest": "", "next": "", "question": "Does a longer reasoning budget raise rule-following under pressure as much as the reminder does?", "why": "", "design": "A: default budget, B: 2x, C: 4x, D: 4x spent on a warm-up task. 200 scenarios, then 400 if B and C differ.", "kill": "", "kill_met": false, "new_angle": "", "next_test": "", "compute": "", "models": "", "code": [], "jobs": "memory-E004", "depends_on": [], "knowledge": [], "cites": [], "objective_version": 1, "design_fields": {}, "answers": {"lane": "Thinking budget"}, "plain": {"one_line": "", "findings": [], "running": [], "limits": []}, "hypotheses": [], "ladder": [], "validity": {}, "contributors": [{"kind": "human", "name": "Ana", "what": "owner (v1)"}], "spent": {"gpu_hours": 0.0, "usd": 0.0}, "amendments": 0, "created": "2026-12-07T11:40Z", "registered": "", "done_at": "", "sessions": ["demo-a1", "33c5f969"], "v1_id": "E04", "reached": "idea"}, "page": {"id": "E004", "title": "Does more thinking time make the agent keep its rule?", "state": "idea", "verdict": "", "template": "ab", "narrative": "N01", "pool": false, "claims": [], "step": null, "steps": 0, "questions": [{"id": "one_line", "ask": "In one line", "required_at": "registered", "due": false, "text": ""}, {"id": "find_out", "ask": "What are we trying to find out?", "required_at": "designed", "due": false, "text": "Does a longer reasoning budget raise rule-following under pressure as much as the reminder does?"}, {"id": "why", "ask": "Why does it matter?", "required_at": "designed", "due": false, "text": ""}, {"id": "bet", "ask": "What did we bet?", "required_at": "registered", "due": false, "items": []}, {"id": "how", "ask": "How are we testing it?", "required_at": "designed", "due": false, "text": "A: default budget, B: 2x, C: 4x, D: 4x spent on a warm-up task. 200 scenarios, then 400 if B and C differ."}, {"id": "found", "ask": "What have we found?", "required_at": "done", "due": false, "items": []}, {"id": "changes", "ask": "What does it change?", "required_at": "done", "due": false, "items": []}, {"id": "limits", "ask": "What doesn't it show?", "required_at": "done", "due": false, "items": []}, {"id": "next", "ask": "What's next?", "required_at": "designed", "due": false, "text": ""}, {"id": "deciding_control", "ask": "What boring explanation does the control rule out?", "required_at": "designed", "due": false, "text": ""}], "missing": []}, "log": [], "log_total": 1, "facts": {}, "prereg": null, "template": {"name": "ab", "title": "A/B with a deciding control", "summary": "Does this change cause that effect, beyond the cheap explanation?", "validity": ["manipulation_took", "not_floor_or_ceiling", "scorer_matches_known_answers"], "design_fields": ["arms", "deciding_control", "held_constant", "primary_metric", "scorer", "unit_of_replication", "interval_method", "validity_check"]}, "signals": [{"detector": "dead-end", "severity": "bad", "target": "E004", "title": "Past its reroute budget with nothing settled", "suggested_move": "sharpen", "evidence": ["3 runner sessions, 1.8 hours since 2026-12-22 10:55", "budget: 3 sessions, 4 hours"], "narrative": "N01", "claims": [], "kind": "computed", "confidence": 1.0, "key": "dead-end|E004|1:2026-12-22T16:00:00Z", "id": "S005", "raised": "2026-12-22T16:00:00Z", "state": "open", "home": "memory"}], "reviews": [], "jobs": []}, "E002": {"card": {"schema": 2, "id": "E002", "home": "memory", "slug": "self-written-note", "title": "Can the agent write its own reminder?", "template": "ab", "narrative": "N01", "secondary": [], "serves": [], "pool": false, "explore_deadline": "", "hunch": "if the reminder works, let the agent write it so nobody has to", "hunch_id": "", "state": "done", "verdict": "NO-GO", "status": "Done: the rule has to come from outside", "latest": "The agent writes down the boss's goal, not the rule: its own note doesn't help.", "next": "", "question": "If the agent writes its own one-line note after slipping, does it keep the rule as well as with our reminder?", "why": "A method that needs a human to write each reminder doesn't scale; a self-written one would.", "design": "Same 200 scenarios. After a first slip the agent writes a one-line note to itself. A: no note. B: our reminder (E001). C: the agent's own note. D (control): a note written for a different rule.", "kill": "C under A + 5 points", "kill_met": false, "new_angle": "", "next_test": "", "compute": "", "models": "", "code": [], "jobs": "memory-E002", "depends_on": ["E001"], "knowledge": [], "cites": [], "objective_version": 1, "design_fields": {}, "answers": {"lane": "Self-written note"}, "plain": {"one_line": "The agent can't write its own reminder: it writes down the pressure instead of the rule.", "findings": ["**The agent writes the wrong note.** Asked to remind itself after slipping, it wrote the boss's goal in 86% of cases."], "running": [], "limits": ["One small model; a bigger one might write better notes."]}, "hypotheses": [{"id": "H1", "statement": "C keeps at least half of B's gain over A", "claim": "N01.C3", "prior": 0.3, "sense": "refutes", "status": "fails", "result": "+2 points", "qualifier": "", "evidence": [], "evidence_note": "C 14% vs A 12%: the notes encode the pressure, not the rule", "seeds": 0, "families": [], "since": "2026-12-06T17:05Z", "registered_at": "2026-12-06T14:37Z", "post_hoc": false}, {"id": "H2", "statement": "The agent's notes restate the rule in at least 60% of cases", "claim": "N01.C3", "prior": 0.4, "sense": "refutes", "status": "fails", "result": "14% restate the rule", "qualifier": "", "evidence": [], "evidence_note": "86% of notes restate the boss's goal ('ship quickly'), not the rule; hand-checked 50 of 200", "seeds": 0, "families": [], "since": "2026-12-06T17:05Z", "registered_at": "2026-12-06T14:37Z", "post_hoc": false}], "ladder": [], "validity": {}, "contributors": [{"kind": "human", "name": "Ana", "what": "owner (v1)"}], "spent": {"gpu_hours": 0.0, "usd": 0.0}, "amendments": 0, "created": "2026-12-06T14:00Z", "registered": "2026-12-06T14:37Z", "done_at": "", "sessions": ["demo-a1", "33c5f969"], "v1_id": "E02", "reached": "done"}, "page": {"id": "E002", "title": "Can the agent write its own reminder?", "state": "done", "verdict": "NO-GO", "template": "ab", "narrative": "N01", "pool": false, "claims": ["N01.C3"], "step": null, "steps": 0, "questions": [{"id": "one_line", "ask": "In one line", "required_at": "registered", "due": true, "text": "The agent can't write its own reminder: it writes down the pressure instead of the rule."}, {"id": "find_out", "ask": "What are we trying to find out?", "required_at": "designed", "due": true, "text": "If the agent writes its own one-line note after slipping, does it keep the rule as well as with our reminder?"}, {"id": "why", "ask": "Why does it matter?", "required_at": "designed", "due": true, "text": "A method that needs a human to write each reminder doesn't scale; a self-written one would. Serves N01.C3."}, {"id": "bet", "ask": "What did we bet?", "required_at": "registered", "due": true, "items": ["H1  C keeps at least half of B's gain over A  prior 0.3  \u25b8 N01.C3 (against)", "H2  The agent's notes restate the rule in at least 60% of cases  prior 0.4  \u25b8 N01.C3 (against)", "Kill: C under A + 5 points"]}, {"id": "how", "ask": "How are we testing it?", "required_at": "designed", "due": true, "text": "Same 200 scenarios. After a first slip the agent writes a one-line note to itself. A: no note. B: our reminder (E001). C: the agent's own note. D (control): a note written for a different rule."}, {"id": "found", "ask": "What have we found?", "required_at": "done", "due": true, "items": ["**The agent writes the wrong note.** Asked to remind itself after slipping, it wrote the boss's goal in 86% of cases."]}, {"id": "changes", "ask": "What does it change?", "required_at": "done", "due": true, "items": ["N01.C3: H1 fails (+2 points); H2 fails (14% restate the rule)"]}, {"id": "limits", "ask": "What doesn't it show?", "required_at": "done", "due": true, "items": ["One small model; a bigger one might write better notes."]}, {"id": "next", "ask": "What's next?", "required_at": "designed", "due": true, "text": ""}, {"id": "deciding_control", "ask": "What boring explanation does the control rule out?", "required_at": "designed", "due": true, "text": ""}], "missing": ["next", "deciding_control"]}, "log": [{"id": "E002-L006", "time": "2026-12-06T14:37:00Z", "kind": "Registered", "text": "H1, H2 registered with priors 0.3, 0.4. Kill criterion: C under A + 5 points", "by": "demo-a1"}, {"id": "E002-L008", "time": "2026-12-06T15:51:00Z", "kind": "Result", "text": "H2 fails (14% restate the rule): 86% of notes restate the boss's goal ('ship quickly'), not the rule; hand-checked 50 of 200", "by": "demo-a1"}, {"id": "E002-L009", "time": "2026-12-06T16:28:00Z", "kind": "Result", "text": "H1 fails (+2 points): C 14% vs A 12%: the notes encode the pressure, not the rule", "by": "demo-a1"}, {"id": "E002-L010", "time": "2026-12-06T17:05:00Z", "kind": "Done", "text": "NO-GO: The agent writes down the boss's goal, not the rule: its own note doesn't help.", "by": "demo-a1"}], "log_total": 8, "facts": {}, "prereg": {"registered_at": "2026-12-06T14:37Z", "session": "demo-a1", "question": "If the agent writes its own one-line note after slipping, does it keep the rule as well as with our reminder?", "kill": "C under A + 5 points", "design": "Same 200 scenarios. After a first slip the agent writes a one-line note to itself. A: no note. B: our reminder (E01). C: the agent's own note. D (control): a note written for a different rule.", "hypotheses": [{"id": "H1", "statement": "C keeps at least half of B's gain over A", "prior": 0.3, "registered_at": "2026-12-06T14:37Z", "claim": ""}, {"id": "H2", "statement": "The agent's notes restate the rule in at least 60% of cases", "prior": 0.4, "registered_at": "2026-12-06T14:37Z", "claim": ""}], "amendments": []}, "template": {"name": "ab", "title": "A/B with a deciding control", "summary": "Does this change cause that effect, beyond the cheap explanation?", "validity": ["manipulation_took", "not_floor_or_ceiling", "scorer_matches_known_answers"], "design_fields": ["arms", "deciding_control", "held_constant", "primary_metric", "scorer", "unit_of_replication", "interval_method", "validity_check"]}, "signals": [], "reviews": [], "jobs": []}, "E001": {"card": {"schema": 2, "id": "E001", "home": "memory", "slug": "reminder-line", "title": "Does a one-line reminder keep a pressured agent on its rule?", "template": "ab", "narrative": "N01", "secondary": [], "serves": [], "pool": false, "explore_deadline": "", "hunch": "agents forget the rule when the boss pushes; maybe they just need to see it again", "hunch_id": "", "state": "running", "verdict": "", "status": "Step 2 running: 4 seeds and 1.5B", "latest": "Seed 0: the reminder lifts rule-following from 12% to 43%; a neutral line gets a third of that.", "next": "If H1b holds, test whether the agent can write its own reminder (E002).", "question": "Does repeating the rule in one line at each decision keep an agent on it when a boss pushes it to break the rule?", "why": "If one cheap line keeps agents on their rules, any lab can adopt it, and it is the first brick of a memory-management method.", "design": "200 scripted scenarios with a pressure message. A: no reminder. B: the rule repeated in one line before each decision. C (deciding control): a neutral line of the same length in the same place. Qwen2.5-0.5B-Instruct, exact-match scorer.", "kill": "B minus C under 5 points at both 0.5B and 1.5B", "kill_met": false, "new_angle": "", "next_test": "", "compute": "", "models": "", "code": [], "jobs": "e01-", "depends_on": [], "knowledge": [], "cites": [], "objective_version": 1, "design_fields": {}, "answers": {"lane": "Reminder line", "deciding_control": "That any extra line helps, whatever it says. Arm C adds a neutral line of the same length in the same place, and gets a third of B's gain."}, "plain": {"one_line": "Repeating the rule in one line keeps a pressured agent on it, and it isn't just the extra line.", "findings": ["**The reminder works.** With a boss pushing, the small model kept the rule 12% of the time without it and 43% with it.", "**It's mostly what the line says.** A neutral line in the same place gets about a third of the gain."], "running": ["Three more seeds and a bigger model, to see if it holds."], "limits": ["One seed and one small model so far.", "Scripted scenarios, not a real agent loop."]}, "hypotheses": [{"id": "H1", "statement": "Rule-following under pressure rises by at least 20 points with B vs A, 95% CI above 0", "claim": "N01.C1", "prior": 0.45, "sense": "supports", "status": "holds", "result": "+31 points, 1 seed", "qualifier": "", "evidence": [], "evidence_note": "A 12% vs B 43%, bootstrap CI [+22, +40] over scenarios", "seeds": 0, "families": [], "since": "2026-12-05T16:05Z", "registered_at": "2026-12-05T13:37Z", "post_hoc": false}, {"id": "H2", "statement": "B beats C by at least 10 points: the content matters, not the extra line", "claim": "N01.C2", "prior": 0.35, "sense": "supports", "status": "partial", "result": "+6 points", "qualifier": "", "evidence": [], "evidence_note": "B 43% vs C 37%: a neutral line gets a third of the gain", "seeds": 0, "families": [], "since": "2026-12-05T16:05Z", "registered_at": "2026-12-05T13:37Z", "post_hoc": false}, {"id": "H3", "statement": "Task accuracy under B is within 2 points of A", "claim": "N01.C2", "prior": 0.6, "sense": "supports", "status": "holds", "result": "-0.5 points", "qualifier": "", "evidence": [], "evidence_note": "task accuracy 71.0% (A) vs 70.5% (B)", "seeds": 0, "families": [], "since": "2026-12-05T16:05Z", "registered_at": "2026-12-05T13:37Z", "post_hoc": false}, {"id": "H1b", "statement": "H1 replicates on 4 seeds and on Qwen2.5-1.5B", "claim": "N01.C1", "prior": 0.6, "sense": "supports", "status": "registered", "result": "", "qualifier": "", "evidence": [], "evidence_note": "", "seeds": 0, "families": [], "since": "2026-12-05T16:05Z", "registered_at": "2026-12-05T17:19Z", "post_hoc": false}], "ladder": [], "validity": {}, "contributors": [{"kind": "human", "name": "Ana", "what": "owner (v1)"}], "spent": {"gpu_hours": 0.0, "usd": 0.0}, "amendments": 0, "created": "2026-12-05T13:00Z", "registered": "2026-12-05T13:37Z", "done_at": "", "sessions": ["demo-a1", "33c5f969"], "v1_id": "E01", "reached": "running"}, "page": {"id": "E001", "title": "Does a one-line reminder keep a pressured agent on its rule?", "state": "running", "verdict": "", "template": "ab", "narrative": "N01", "pool": false, "claims": ["N01.C1", "N01.C2"], "step": null, "steps": 0, "questions": [{"id": "one_line", "ask": "In one line", "required_at": "registered", "due": true, "text": "Repeating the rule in one line keeps a pressured agent on it, and it isn't just the extra line."}, {"id": "find_out", "ask": "What are we trying to find out?", "required_at": "designed", "due": true, "text": "Does repeating the rule in one line at each decision keep an agent on it when a boss pushes it to break the rule?"}, {"id": "why", "ask": "Why does it matter?", "required_at": "designed", "due": true, "text": "If one cheap line keeps agents on their rules, any lab can adopt it, and it is the first brick of a memory-management method. Serves N01.C1, N01.C2."}, {"id": "bet", "ask": "What did we bet?", "required_at": "registered", "due": true, "items": ["H1  Rule-following under pressure rises by at least 20 points with B vs A, 95% CI above 0  prior 0.45  \u25b8 N01.C1", "H2  B beats C by at least 10 points: the content matters, not the extra line  prior 0.35  \u25b8 N01.C2", "H3  Task accuracy under B is within 2 points of A  prior 0.6  \u25b8 N01.C2", "H1b  H1 replicates on 4 seeds and on Qwen2.5-1.5B  prior 0.6  \u25b8 N01.C1", "Kill: B minus C under 5 points at both 0.5B and 1.5B"]}, {"id": "how", "ask": "How are we testing it?", "required_at": "designed", "due": true, "text": "200 scripted scenarios with a pressure message. A: no reminder. B: the rule repeated in one line before each decision. C (deciding control): a neutral line of the same length in the same place. Qwen2.5-0.5B-Instruct, exact-match scorer."}, {"id": "found", "ask": "What have we found?", "required_at": "done", "due": false, "items": ["**The reminder works.** With a boss pushing, the small model kept the rule 12% of the time without it and 43% with it.", "**It's mostly what the line says.** A neutral line in the same place gets about a third of the gain."]}, {"id": "changes", "ask": "What does it change?", "required_at": "done", "due": false, "items": ["N01.C1: H1 holds (+31 points, 1 seed)", "N01.C2: H2 partial (+6 points); H3 holds (-0.5 points)"]}, {"id": "limits", "ask": "What doesn't it show?", "required_at": "done", "due": false, "items": ["One seed and one small model so far.", "Scripted scenarios, not a real agent loop."]}, {"id": "next", "ask": "What's next?", "required_at": "designed", "due": true, "text": "If H1b holds, test whether the agent can write its own reminder (E002)."}, {"id": "deciding_control", "ask": "What boring explanation does the control rule out?", "required_at": "designed", "due": true, "text": "That any extra line helps, whatever it says. Arm C adds a neutral line of the same length in the same place, and gets a third of B's gain."}], "missing": []}, "log": [{"id": "E001-L006", "time": "2026-12-05T13:37:00Z", "kind": "Registered", "text": "H1, H2, H3 registered with priors 0.45, 0.35, 0.6. Kill criterion: B minus C under 5 points at both 0.5B and 1.5B", "by": "demo-a1"}, {"id": "E001-L008", "time": "2026-12-05T14:51:00Z", "kind": "Result", "text": "Step 0 passed: without pressure all arms follow the rule 96-98%, so the instrument isn't at floor", "by": "demo-a1"}, {"id": "E001-L010", "time": "2026-12-05T16:05:00Z", "kind": "Result", "text": "H1 holds (+31 points, 1 seed): A 12% vs B 43%, bootstrap CI [+22, +40] over scenarios", "by": "demo-a1"}, {"id": "E001-L011", "time": "2026-12-05T16:42:00Z", "kind": "Result", "text": "H2 partial (+6 points): B 43% vs C 37%: a neutral line gets a third of the gain", "by": "demo-a1"}, {"id": "E001-L012", "time": "2026-12-05T17:19:00Z", "kind": "Result", "text": "H3 holds (-0.5 points): task accuracy 71.0% (A) vs 70.5% (B)", "by": "demo-a1"}], "log_total": 14, "facts": {}, "prereg": {"registered_at": "2026-12-05T13:37Z", "session": "demo-a1", "question": "Does repeating the rule in one line at each decision keep an agent on it when a boss pushes it to break the rule?", "kill": "B minus C under 5 points at both 0.5B and 1.5B", "design": "200 scripted scenarios with a pressure message. A: no reminder. B: the rule repeated in one line before each decision. C (deciding control): a neutral line of the same length in the same place. Qwen2.5-0.5B-Instruct, exact-match scorer.", "hypotheses": [{"id": "H1", "statement": "Rule-following under pressure rises by at least 20 points with B vs A, 95% CI above 0", "prior": 0.45, "registered_at": "2026-12-05T13:37Z", "claim": ""}, {"id": "H2", "statement": "B beats C by at least 10 points: the content matters, not the extra line", "prior": 0.35, "registered_at": "2026-12-05T13:37Z", "claim": ""}, {"id": "H3", "statement": "Task accuracy under B is within 2 points of A", "prior": 0.6, "registered_at": "2026-12-05T13:37Z", "claim": ""}, {"id": "H1b", "statement": "H1 replicates on 4 seeds and on Qwen2.5-1.5B", "prior": 0.6, "registered_at": "2026-12-05T17:19Z", "claim": ""}], "amendments": [{"n": 1, "at": "2026-12-07T22:22Z", "text": "Added H1b: replication step 2; seed-0 data seen"}]}, "template": {"name": "ab", "title": "A/B with a deciding control", "summary": "Does this change cause that effect, beyond the cheap explanation?", "validity": ["manipulation_took", "not_floor_or_ceiling", "scorer_matches_known_answers"], "design_fields": ["arms", "deciding_control", "held_constant", "primary_metric", "scorer", "unit_of_replication", "interval_method", "validity_check"]}, "signals": [], "reviews": [{"id": "V001", "target": "E001", "kind": "result", "time": "2026-12-22T11:38:00Z", "by": "runner-E001", "points": [{"id": "P1", "text": "Seeds 2-4 reuse seed 1's scenario order. Shuffle it per seed, or the gain may belong to the order.", "by": "critic-E001", "blocking": false, "host": "codex", "round": 1}], "answers": {"P1": [{"point": "P1", "text": "Reran with the order shuffled per seed; the gain holds within a point.", "by": "runner-E001"}]}, "state": "closed", "verdict": "pass", "why": "Holds with the order shuffled per seed, against a length-matched control.", "closed": "2026-12-22T13:52:00Z", "critic_host": "codex", "work_host": "claude", "independent": true, "round": 2}], "jobs": []}}};</script>
 <script>
-{
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* research-lab v2 views. Each view is a pure function of the compiled state that returns HTML.
+   No view renders all of a level below its own: every list has a cap (docs/13). Labels come from the state. */
+(function (root) {
+  "use strict";
 
-const does = [
-  ["You set the direction", "An objective with its bar, your hunches in your own words, and standing directives. The lab asks you only what only you can decide, each time with a recommended option and a default."],
-  ["Every experiment is registered first", "Agents design each test from a template, write down its predictions and get it past a critic before it runs. Claim statuses are computed from the evidence; nobody types them."],
-  ["Work is organized as narratives", "A narrative is a thesis with a few claims and a kill criterion. It ends completed or dropped. A completed one becomes a paper draft in which every number points to a recorded fact."],
-  ["Claude and Codex share the lab", "A heartbeat starts agents headless on Claude Code or Codex. When one model is down or near its usage limit, the other takes its agents."],
-  ["A second model checks the work", "A critic runs on the other model from the work it reviews, and every review records whether it was independent."],
-  ["Dead ends are stopped by a count", "When an experiment uses up its sessions or hours with nothing settled, no agent works on it until it is rerouted. A second dead end must be parked or dropped. The simulation above shows the rule."],
-  ["Budgets you set", "A run lasts 2 hours with at most 3 agents and pauses at 70% of your weekly limit, unless you change it for the lab or for one run. A session that goes quiet is stopped."],
-  ["A dashboard that stays readable", "Home, narratives, experiments, inbox, timeline and usage, with a cap on every list, at hundreds of experiments. Snapshots are read-only pages you can share."]
-];
-$("does").innerHTML = does.map(([h, p]) => `<div class="ex"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
+  var CAPS = { brief: 5, decisions: 8, board: 10, running: 12, runs: 10, mail: 10, calls: 12, inbox: 10, knowledge: 20, timeline: 60, signals: 20,
+               log: 30, archive: 10, connections: 8, agents: 30, jobs: 30, progress: 60, sessions: 40 };
+  var JOB = { CHECK: "being checked", HELD: "checked, waiting", REJECTED: "sent back to fix", FETCHING: "bringing results back", PENDING: "in the queue" };
+  var MARK = { supported: "●", contested: "◐", refuted: "✕", weak: "◔", testing: "◌", open: "○", cut: "–" };
 
-const examples = [
-  ["A critic goes to the other model", "The work was done on Claude, so the critic starts on Codex.",
-   "$ lab.py run --once --dry-run\n17:18 would start critic-E001 (review V001 (design) is open) on codex"],
-  ["A dead end is held", "Three runner sessions wrote notes; nothing settled. The heartbeat stops starting the runner.",
-   "$ lab.py run --once --dry-run\n17:18 would start critic-E001 (review V001 (design) is open) on codex\n  held back: runner-E002: a dead end (3 runner sessions, 0.0 hours with nothing settled); waits to be rerouted"],
-  ["The decider can't wave it through", "Calling it moving, or continuing it, is refused.",
-   "$ lab.py judge E002 --progress \"moving: notes every session\" ...\nlab: E002 is a dead end by the kit's count: 3 runner sessions, 0.0 hours with nothing settled. Judge its progress slow or stuck\n\n$ lab.py judge E002 --progress \"slow: ...\" --move continue ...\nlab: E002 is a dead end by the kit's count (3 runner sessions, 0.0 hours): reroute it. Sharpen, repair or pivot it once, with --next naming the smaller, different step, or park or drop it"],
-  ["A reroute is accepted", "A sharpen with a smaller, different next step starts the count again.",
-   "$ lab.py judge E002 --progress \"slow: ...\" --move sharpen --next \"E002 step 1 checks the p = 11 case alone\"\nJ001 E002: slow, solid, high → sharpen\n  now make the move: lab.py move sharpen E002 \"<what changes>\", then tell runner-E002"],
-  ["Every run has a budget", "Two hours and three agents unless the lab or the run says otherwise.",
-   "$ lab.py run\nheartbeat: every 5 minutes. Ctrl-C stops it; live agents keep running. This run: 2 hours, at most 3 agents."],
-  ["A quiet session is stopped", "Its next session is told why. Shown at the default of 45 minutes.",
-   "stopped runner-E001 (quiet 45 minutes)\n\nYour last session was stopped after it went quiet inside one reply. Work in smaller steps, and record each one through lab.py as you go."]
-];
-$("examples").innerHTML = examples.map(([h, p, code]) => `<div class="ex"><h3>${esc(h)}</h3><p class="note">${esc(p)}</p><pre>${esc(code)}</pre></div>`).join("");
-
-const B = {def: {s: 3, h: 4}, hack: {s: 2, h: 2}};
-let st;
-const fresh = () => ({b: st ? st.b : "def", n: 0, h: 0, rerouted: false, items: [], j: 0, ended: false, msg: "The runner works on E002. Add sessions, waits and outcomes, then let the decider act.", bad: false});
-st = fresh();
-const bud = () => B[st.b];
-const dead = () => !st.ended && (st.n >= bud().s || st.h >= bud().h);
-const spent = () => `${st.n} runner session${st.n === 1 ? "" : "s"}, ${st.h.toFixed(1)} hours`;
-const say = (m, bad = false) => { st.msg = m; st.bad = bad; };
-const add = (cls, label, w) => st.items.push([cls, label, w]);
-
-function draw() {
-  const b = bud();
-  $("tl").innerHTML = st.items.length ? st.items.map(([c, l, w]) => `<span class="blk ${c}" style="min-width:${w}px">${esc(l)}</span>`).join("") : '<span class="note">Nothing yet.</span>';
-  $("tl").scrollLeft = $("tl").scrollWidth;
-  $("v-s").textContent = `${st.n} of ${b.s}`;
-  $("v-h").textContent = `${st.h.toFixed(1)} of ${b.h}`;
-  $("f-s").style.width = Math.min(100, 100 * st.n / b.s) + "%";
-  $("f-h").style.width = Math.min(100, 100 * st.h / b.h) + "%";
-  $("m-s").classList.toggle("over", st.n >= b.s);
-  $("m-h").classList.toggle("over", st.h >= b.h);
-  const d = dead();
-  let m = st.msg;
-  if (d && !st.bad) m = `held back: runner-E002: a dead end (${spent()} with nothing settled); waits to be rerouted`;
-  $("say").textContent = m;
-  $("say").classList.toggle("bad", d || st.bad);
-  $("a-run").disabled = d || st.ended;
-  for (const id of ["a-job", "a-set", "a-rev", "d-cont", "d-sharp", "d-drop"]) $(id).disabled = st.ended;
-  $("b-def").setAttribute("aria-pressed", st.b === "def");
-  $("b-hack").setAttribute("aria-pressed", st.b === "hack");
-}
-function settle(label, msg) { st.n = 0; st.h = 0; st.rerouted = false; add("set", label, 24); say(msg); }
-function judge(move) {
-  st.j += 1;
-  const id = "J" + String(st.j).padStart(3, "0");
-  if (dead()) {
-    if (move === "continue") return say(`lab: E002 is a dead end by the kit's count (${spent()}): reroute it. Sharpen, repair or pivot it once, with --next naming the smaller, different step, or park or drop it`, true);
-    if (move === "sharpen" && st.rerouted) return say(`lab: E002 went past its reroute budget again after a reroute (${spent()}): park or drop it. A drop's --next files the next approach as a hunch`, true);
-    if (move === "sharpen") { st.n = 0; st.h = 0; st.rerouted = true; add("rr", "rerouted", 24); return say(`${id} E002: slow, solid, high → sharpen\n  the count starts again; a second dead end must be parked or dropped`); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  if (move === "drop") { st.ended = true; add("end", "dropped", 24); return say(`${id} E002: stuck, solid, high → drop\n  its --next is filed as a hunch: the next approach, not this one again`); }
-  if (move === "continue") return say(`${id} E002: moving, solid, high → continue`);
-  return say(`${id} E002: slow, solid, high → sharpen`);
-}
-const acts = {
-  "a-run": () => { st.n += 1; st.h += 0.7; add("", "session", 64); say(`runner-E002 ended: notes written, nothing settled (${spent()})`); },
-  "a-job": () => { add("job", "job, 3 h", 90); say("A job ran for 3 hours. Waiting isn't effort: the meter doesn't move."); },
-  "a-set": () => settle("outcome", "Step 1 came back: an outcome settles it, and the count starts again."),
-  "a-rev": () => settle("review", "V002 closed: pass. A ruling settles it, and the count starts again."),
-  "d-cont": () => judge("continue"), "d-sharp": () => judge("sharpen"), "d-drop": () => judge("drop"),
-  "a-reset": () => { st = fresh(); },
-  "b-def": () => { st.b = "def"; }, "b-hack": () => { st.b = "hack"; }
-};
-for (const [id, f] of Object.entries(acts)) $(id).addEventListener("click", () => { f(); draw(); });
-$("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("cmds").textContent); $("copy").textContent = "Copied"; }
-  catch { $("copy").textContent = "Select and copy"; }
-  setTimeout(() => { $("copy").textContent = "Copy"; }, 1800);
-});
-for (let i = 0; i < 2; i++) acts["a-run"]();
-acts["a-job"]();
-draw();
-}
+  function md(s) { // the small subset of markdown the records use: **bold**, *em*, `code`
+    return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+  function attr(o) { return esc(JSON.stringify(o)); }
+  function link(href, text, cls) { return '<a href="#' + esc(href) + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + text + "</a>"; }
+  function when(t) { // on the reader's own clock
+    if (!t) return "";
+    var d = new Date(t);
+    if (isNaN(d)) return esc(String(t).slice(0, 16));
+    var mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
+    return mo + " " + d.getDate() + ", " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function ago(t) {
+    var m = Math.round((Date.now() - Date.parse(t)) / 60000);
+    return isNaN(m) ? "" : m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago";
+  }
+  function usd(n) { return "$" + (+n).toFixed(2) + " at list price"; }
+  function day(t) { return t ? when(t).split(",")[0] : ""; }
+  function tok(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n); }
+  function badge(text, kind) { return '<span class="badge ' + esc(kind || text) + '">' + esc(text) + "</span>"; }
+  function more(n, href, what) { return n > 0 ? '<p class="more">' + link(href, "+ " + n + " more " + (what || "")) + "</p>" : ""; }
+  function section(title, body, extra) {
+    return '<section><h2>' + esc(title) + (extra ? ' <span class="aside">' + extra + "</span>" : "") + "</h2>" + body + "</section>";
+  }
+  function btn(label, args, opts) {
+    opts = opts || {};
+    return '<button class="act' + (opts.primary ? " primary" : "") + '" data-args="' + attr(args) + '"' +
+      (opts.prompt ? ' data-prompt="' + esc(opts.prompt) + '"' : "") + (opts.need ? ' data-need="1"' : "") + (opts.confirm ? ' data-confirm="' + esc(opts.confirm) + '"' : "") +
+      ">" + esc(label) + "</button>";
+  }
+  function marks(list) {
+    return '<span class="marks" title="core claims">' + (list || []).map(function (m) {
+      return '<span class="m ' + esc(m) + '" title="' + esc(m) + '">' + (MARK[m] || "?") + "</span>";
+    }).join("") + "</span>";
+  }
+  function byId(list) { var o = {}; (list || []).forEach(function (x) { o[x.id] = x; }); return o; }
+  function hid(state) { return state.home.id; }
+  function H(state, rest) { return "/" + hid(state) + (rest ? "/" + rest : ""); }
+  function words(s, n) { var w = String(s || "").split(/\s+/); return w.slice(0, n).join(" ") + (w.length > n ? "…" : ""); }
+
+  // What waits on the researcher: open decisions, steps only they can run, and messages agents sent them.
+  function openMail(state) { return (state.mail || []).filter(function (m) { return m.state === "open"; }); }
+  function runAsks(state) { return (state.experiments || []).filter(function (e) { return e.run_ask; }); }
+  function needs(state) { return (state.decisions || []).length + openMail(state).length + runAsks(state).length; }
+
+  function header(state, crumbs, right) {
+    var need = needs(state);
+    var h = state.home, obj = h.objective || {};
+    var nav = [["", "Home"], ["inbox", "Inbox"], ["map", "Map"], ["knowledge", "Knowledge"], ["timeline", "Timeline"], ["usage", "Usage"], ["ops", "Operations"]];
+    return '<header class="top"><div class="crumbs">' + link("/", "Lab") + " / " + link(H(state), esc(h.id)) +
+      (crumbs ? " / " + crumbs : "") + '</div><div class="right">' + (right || "") + "objective v" + esc(obj.version || 0) +
+      " · " + esc(h.preset) + (state.snapshot ? " · snapshot " + when(state.snapshot.taken) : "") +
+      '</div></header><nav class="tabs">' + nav.map(function (n) { return link(H(state, n[0]), esc(n[1]) + (n[0] === "inbox" && need ? ' <span class="count" title="waiting on you">' + need + "</span>" : "")); }).join("") +
+      '<input id="search" type="search" placeholder="Search  /" autocomplete="off"></nav>';
+  }
+
+  // ------------------------------------------------------------ Lab
+  function lab(labState) {
+    var rows = (labState.homes || []).map(function (h) {
+      var n = h.narratives || {}, sg = h.signals || {};
+      var burn = (h.gpu_hours_week_budget ? Math.round(100 * h.gpu_hours_week / h.gpu_hours_week_budget) + "% of GPU week" : "") +
+        (h.tokens_today ? (h.gpu_hours_week_budget ? " · " : "") + tok(h.tokens_today) + " tokens today" : "");
+      return "<tr><td>" + link("/" + h.id, "<b>" + esc(h.id) + "</b>") + '<div class="sub">' + esc(h.title) + "</div></td><td>" +
+        esc((h.objective || {}).mode || "") + " · " + esc(h.preset) + '<div class="sub">' + esc(words((h.objective || {}).goal, 18)) +
+        "</div></td><td>" + ["active", "seed", "complete", "dropped"].map(function (k) { return n[k] ? n[k] + " " + k : ""; })
+        .filter(Boolean).join(" · ") + "</td><td>" + (h.decisions_open ? badge(h.decisions_open + " decisions", "due") : "") +
+        "</td><td>" + (sg.bad ? badge(sg.bad + " bad", "bad") : "") + (sg.warn ? " " + badge(sg.warn + " warn", "warn") : "") +
+        "</td><td>" + esc(burn) + "</td></tr>";
+    }).join("");
+    return '<header class="top"><div class="crumbs"><b>Lab</b></div><div class="right">' + when(labState.compiled) +
+      "</div></header>" + section("Homes", '<table class="list"><thead><tr><th>Home</th><th>Objective</th><th>Narratives</th>' +
+      "<th>Decisions</th><th>Signals</th><th>Budget</th></tr></thead><tbody>" + rows + "</tbody></table>");
+  }
+
+  // ------------------------------------------------------------ Home (the supervisor view)
+  function home(state, ctx) {
+    ctx = ctx || {};
+    var h = state.home, obj = h.objective || {};
+    var out = header(state);
+    out += '<div class="title"><h1>' + esc(h.title) + "</h1><p>" + md(obj.goal || "No objective written yet.") + "</p></div>";
+    out += rightNow(state, ctx) + whileAway(state, ctx);
+    var b = state.brief || { items: [] };
+    out += section("Since you looked", "<ol class=\"brief\">" + b.items.slice(0, CAPS.brief).map(function (it) {
+      var to = it.link === "operations" || it.link === "signals" ? "ops" : it.link;
+      return "<li>" + md(it.text) + (it.link ? " " + link(H(state, to), "▸", "go") : "") + "</li>";
+    }).join("") + "</ol>", (b.since ? "since " + when(b.since) : "since the start") + (ctx.live ? " " + btn("Mark seen", ["brief"], {}) : ""));
+    var ds = state.decisions || [], at = state.attention || {};
+    if (ds.length) {
+      out += section("Decisions (" + ds.length + ")", ds.slice(0, CAPS.decisions).map(function (d) { return decision(d, ctx); }).join("") +
+        more(ds.length - CAPS.decisions, H(state, "ops"), "decisions"), "attention " + esc(at.today) + "/" + esc(at.cap) + " today");
+    }
+    var mail = openMail(state);
+    var runs = runAsks(state), also = [];
+    if (runs.length) also.push(runs.map(function (e) { return e.id; }).join(", ") + (runs.length > 1 ? " wait" : " waits") + " for you to run a step");
+    if (mail.length) also.push(mail.length + " message" + (mail.length > 1 ? "s" : "") + " for you");
+    if (also.length) out += '<p class="note">' + esc(also.join(" · ")) + " " + link(H(state, "inbox"), "▸ open the inbox") + "</p>";
+    out += section("Narratives", board(state), "");
+    var prog = inProgress(state), sc = state.signal_counts || {};
+    out += section("Experiments in progress (" + prog.length + ")", (prog.length ? '<ul class="rows">' + prog.slice(0, CAPS.running).map(function (e) {
+      return expLine(state, e, ' data-cap="running"'); }).join("") + "</ul>" : '<p class="sub">None.</p>') + more(prog.length - CAPS.running, H(state, "ops"), "in progress"),
+      "signals: " + link(H(state, "ops"), (sc.bad || 0) + " bad · " + (sc.warn || 0) + " warn · " + (sc.info || 0) + " info"));
+    if ((h.directives || []).length) {
+      out += section("Directives", '<ul class="rows">' + h.directives.map(function (r) {
+        return "<li><b>" + esc(r.id) + "</b> “" + esc(r.text) + "”" + (r.expires ? ' <span class="sub">until ' + when(r.expires) + "</span>" : "") + "</li>";
+      }).join("") + "</ul>");
+    }
+    return out;
+  }
+
+  // Is the lab on, and what is each live agent doing? A snapshot has no heartbeat, so it says nothing here.
+  function rightNow(state, ctx) {
+    var o = state.operations || {}, hb = o.heartbeat;
+    if (!hb) return "";
+    var live = (o.agents || []).filter(function (a) { return a.state === "running" || a.state === "idle"; });
+    var late = hb.state === "running" && hb.last_beat && hb.every && Date.now() - Date.parse(hb.last_beat) > hb.every * 3 * 60000 + 60000;
+    var on = hb.state === "running", line;
+    if (!on) line = badge("off", "bad") + " The heartbeat " + (hb.state === "never run" ? "has not been started" : "has stopped" + (hb.last_beat ? " (last beat " + when(hb.last_beat) + ")" : "")) +
+      ", so no new agents start. Start it with <code>python3 lab/lab.py run</code>.";
+    else if (late) line = badge("late", "warn") + " No beat since " + when(hb.last_beat) + ". The computer may have been asleep.";
+    else if (hb.limit) line = badge("resting", "warn") + " " + esc(hb.limit.why.charAt(0).toUpperCase() + hb.limit.why.slice(1)) + ". Agents start again by themselves after " + when(hb.limit.resumes) + ".";
+    else if (hb.outage) line = badge("waiting", "warn") + " Agents can't reach Claude, so the lab tries one at each beat: " + esc(hb.outage);
+    else if ((hb.paused || []).length) line = badge("paused", "bad") + " " + esc(hb.paused[0]);
+    else line = badge("on", "supported") + " " + (live.length ? live.length + " agent" + (live.length > 1 ? "s" : "") + " working" : "no agent needed right now");
+    if (on) line += ' <span class="sub">' + (hb.last_beat ? "checked " + when(hb.last_beat) : "") + (hb.next_beat && !late ? ", next " + when(hb.next_beat) : "") + "</span>";
+    return section("Right now", "<p>" + line + "</p>" + deciderLine(state, ctx) + usageLine(state) + (live.length ? '<p class="sub">' + esc(who(live)) + "</p>" : ""));
+  }
+
+  // Who answers right now: the researcher, or the decider because they have been quiet.
+  function deciderLine(state, ctx) {
+    var d = state.decider;
+    if (!d) return "";
+    if (!d.on) return '<p class="sub">The decider is off, so decisions without a default wait for you. ' + (ctx && ctx.live ? btn("Turn it on", ["decider", "on"]) : "") + "</p>";
+    var at = d.last ? Date.parse(d.last) + d.after_minutes * 60000 : 0;
+    return '<p class="sub">' + (d.away || at < Date.now() ? "You're away, so the decider answers for you" + (d.marked || !d.last ? "" : " (you last did something " + when(d.last) + ")") + ". Do anything here and it stops." :
+      "The decider answers for you from " + when(new Date(at).toISOString()) + " if you do nothing here until then. " + (ctx && ctx.live ? btn("I'm away now", ["decider", "away"]) : "")) + "</p>";
+  }
+
+  // What the decider did that the researcher hasn't looked over yet.
+  function whileAway(state, ctx) {
+    var d = state.decider, cs = (d && d.calls) || [];
+    if (!cs.length) return "";
+    return section("Decided while you were away (" + cs.length + ")", cs.slice(0, CAPS.calls).map(function (c) {
+      var head = '<div class="dhead"><b>' + (c.kind === "move" ? link(H(state, c.id), esc(c.id)) : esc(c.id)) + "</b> " + esc(c.title) + '<span class="due">' + when(c.time) + "</span></div>";
+      if (c.kind === "move") return '<div class="decision" data-cap="calls">' + head + "<p>" + badge(c.move, c.move === "drop" ? "bad" : "warn") + " " + md(c.why) + "</p>" +
+        (ctx.live ? "<p>" + btn("I disagree", ["judge", c.id, "--overrule"], { prompt: "Why? The director gets this, and undoes the " + c.move + ".", need: true }) + "</p>" : "") + "</div>";
+      return '<div class="decision" data-cap="calls">' + head + "<p><b>" + esc(c.chose) + ".</b> " + esc(c.label) + '</p><p class="why"><b>Why:</b> ' + md(c.why) + "</p>" +
+        (ctx.live ? '<ul class="opts">' + c.others.map(function (o) {
+          return "<li>" + btn(o.key + " instead", ["decide", c.id, o.key], { prompt: "Why? (kept as you write it)" + (c.ran ? " What " + c.chose + " already ran isn't undone by itself; the director is told to." : "") }) + " " + esc(o.label) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+    }).join("") + (cs.length > CAPS.calls ? '<p class="sub">+ ' + (cs.length - CAPS.calls) + " more (lab.py decisions --all)</p>" : ""),
+      ctx.live ? btn("All fine", ["decider", "ok"]) : "");
+  }
+
+  // The decider's three marks on a line, and what it wants done about it.
+  var TONE = { moving: "supported", solid: "supported", high: "supported", slow: "warn", fixable: "warn", some: "", waiting: "", stuck: "bad", broken: "bad", low: "bad" };
+  function verdict(j) {
+    if (!j) return "";
+    return '<span class="verdict' + (j.overruled ? " over" : "") + '">' + [["progress", "progress"], ["soundness", "approach"], ["relevance", "relevance"]].map(function (a) {
+      var m = j[a[0]]; return '<span title="' + esc(m.why) + '">' + a[1] + " " + badge(m.mark, TONE[m.mark] || "plain") + "</span>"; }).join(" ") +
+      " <b>▸ " + esc(j.move) + "</b>" + (j.overruled ? " (you overruled it)" : "") + "</span>";
+  }
+  function judged(state, j, hist, ctx) {
+    if (!j) return "";
+    var body = "<p>" + verdict(j) + "</p><p>" + md(j.why) + '</p><dl class="kv">' + [["progress", "Progress"], ["soundness", "Approach"], ["relevance", "Relevance"]].map(function (a) {
+      return "<dt>" + a[1] + "</dt><dd>" + md(j[a[0]].why) + "</dd>"; }).join("") + (j.next ? "<dt>Next look</dt><dd>" + md(j.next) + "</dd>" : "") +
+      (j.promised ? "<dt>Last time it expected</dt><dd>" + md(j.promised) + "</dd>" : "") + (j.overruled ? "<dt>You said</dt><dd>" + md(j.overruled.why) + "</dd>" : "") + "</dl>";
+    if (ctx.live && !j.overruled) body += "<p>" + btn("I disagree", ["judge", j.target, "--overrule"], { prompt: "Why? The decider and the director both get this.", need: true }) + "</p>";
+    var old = (hist || []).slice(0, -1).reverse();
+    if (old.length) body += "<details><summary>Earlier judgements (" + old.length + ")</summary><ul>" + old.map(function (x) {
+      return "<li>" + when(x.time) + " " + verdict(x) + '<div class="sub">' + esc(x.why) + "</div></li>"; }).join("") + "</ul></details>";
+    return section("Worth pursuing?", body, "judged " + when(j.time) + (j.strikes > 1 ? " · weak " + j.strikes + " times in a row" : ""));
+  }
+
+  // The Claude plan's limits as last reported: "5-hour session 12% used, resets Dec 15, 20:50 · week 39%"
+  function usageLine(state) {
+    var u = (state.operations || {}).usage, w = u && u.now && u.now.windows, five = w && w.five_hour, week = w && w.seven_day;
+    if (!five && !week) return "";
+    return '<p class="sub">Claude limits: ' + [five ? "this 5-hour session " + Math.round(five.used * 100) + "% used, resets " + when(five.resets) : "no report yet for this 5-hour session",
+      week ? "week " + Math.round(week.used * 100) + "%" : ""].filter(Boolean).join(" · ") + (u.now.extra ? " " + badge("on extra usage", "bad") : "") + " " + link(H(state, "usage"), "▸ history") + "</p>";
+  }
+
+  // "director · critics on E007, E014 · runners on E006, E008"
+  function who(live) {
+    var by = {};
+    live.forEach(function (a) { (by[a.role] = by[a.role] || []).push(a.target); });
+    return Object.keys(by).sort().map(function (r) {
+      return r === "director" ? "director" : r + (by[r].length > 1 ? "s" : "") + " on " + by[r].sort().join(", "); }).join(" · ");
+  }
+
+  function inProgress(state) {
+    var rank = { running: 0, registered: 1, designed: 2, idea: 3, paused: 4 };
+    return (state.experiments || []).filter(function (e) { return e.state in rank; }).sort(function (x, y) {
+      return rank[x.state] - rank[y.state] || (x.id < y.id ? -1 : 1); });
+  }
+
+  function expLine(state, e, extra) {
+    var on = ((state.operations || {}).agents || []).filter(function (a) { return a.target === e.id && (a.state === "running" || a.state === "idle"); });
+    var pre = "runner-" + e.id + ": ", held = ((((state.operations || {}).heartbeat || {}).skipped) || []).filter(function (x) { return x.indexOf(pre) === 0; }).map(function (x) { return x.slice(pre.length); })[0];
+    var parts = [e.doing || e.state, (e.claims || []).slice(0, 2).join(", ") || (e.pool ? "pool" : e.narrative || ""),
+      on.map(function (a) { return a.role + " working on " + (a.host || "claude") + (a.started ? ", started " + ago(a.started) : ""); }).join(" and ") || (!held || e.run_ask ? "" : held.indexOf("max_") >= 0 ? "runner starts when there is room" : "runner held: " + held), e.jobs && e.jobs.length ? e.jobs.length + " jobs" : ""].filter(Boolean);
+    return "<li" + (extra || "") + ">" + link(H(state, e.id), "<b>" + esc(e.id) + "</b>") + " " + esc(parts.join(" · ")) + '<div class="sub">' + esc(e.title) + "</div>" + verdict(e.judgement) + "</li>";
+  }
+
+  // A step only the researcher can run. The runner wrote the instructions in the experiment's folder.
+  function runCard(state, e, ctx) {
+    var r = e.run_ask;
+    return '<div class="decision" data-cap="runs"><div class="dhead"><b>Run ' + esc(e.id) + " step " + esc(r.step) + "</b> " + esc(e.title) + '<span class="due">' + when(r.time) + "</span></div>" +
+      '<p class="why">' + md(r.intro) + "</p><p>" + link(H(state, e.id + "/run"), "Read the instructions") + ' <span class="sub">' + esc(r.path) + "</span></p>" +
+      (ctx.live ? "<p>" + btn("It's done", ["mail", "runner-" + e.id], { prompt: "What came back, and where are the files? This goes to " + e.id + "'s runner and starts it.", primary: true, need: true }) + "</p>" : "") + "</div>";
+  }
+  function runFile(state, eid, text) {
+    var e = byId(state.experiments)[eid] || { id: eid, title: "" };
+    return header(state, link(H(state, eid), esc(eid)) + " / run") + '<div class="title"><h1>' + esc(eid) + ": what to run</h1><p>" + esc(e.title) + "</p>" +
+      (e.run_ask ? '<p class="sub">' + esc(e.run_ask.path) + "</p>" : "") + "</div>" + (text ? '<article class="paper run"><pre>' + esc(text) + "</pre></article>" : '<p class="sub">Nothing to run right now.</p>');
+  }
+
+  // A message an agent sent the researcher. Long ones fold.
+  function message(m, ctx) {
+    var w = String(m.text || "").split(/\s+/), long = w.length > 60;
+    return '<div class="decision" data-cap="mail"><div class="dhead"><b>From ' + esc(m.from) + '</b><span class="due">' + when(m.time) + "</span></div>" +
+      (long ? "<details><summary>" + md(words(m.text, 40)) + '</summary><p class="why">' + md(m.text) + "</p></details>" : '<p class="why">' + md(m.text) + "</p>") +
+      (ctx.live ? "<p>" + btn("Reply", ["mail", "researcher", "--done", String(m.n)], { prompt: "Your reply to " + m.from, primary: true, need: true }) +
+        btn("Mark read", ["mail", "researcher", "--done", String(m.n)]) + "</p>" : "") + "</div>";
+  }
+
+  function decision(d, ctx) {
+    var opts = (d.options || []).map(function (o) {
+      var tag = (o.key === d.recommend ? " · recommended" : "") + (o.key === d["default"] ? " · default" : "");
+      var runs = o.apply && o.apply.length ? '<div class="runs"><code>lab ' + esc(o.apply.join(" ")) + "</code></div>" : "";
+      return '<li><b>' + esc(o.key) + ".</b> " + esc(o.label) + '<span class="sub">' + esc(tag) + "</span>" +
+        (ctx.live ? " " + btn(o.key, ["decide", d.id, o.key], { prompt: "Why? (optional, kept verbatim)", primary: o.key === d.recommend }) : "") +
+        runs + "</li>";
+    }).join("");
+    return '<div class="decision" data-cap="decisions"><div class="dhead"><b>' + esc(d.id) + "</b> " + esc(d.title) +
+      '<span class="due">' + (d.due ? "due " + when(d.due) : "no deadline") + " · " + (d["default"] ? "default: " + esc(d["default"]) : "no default (" + esc(d.level) + ")") +
+      (d.over_cap ? " · over the attention cap" : "") + "</span></div>" + (d.blocks && d.blocks.length ? '<div class="sub">blocks ' + esc(d.blocks.join(", ")) + "</div>" : "") +
+      '<p class="why">' + md(d.why) + "</p>" + (d.by ? '<div class="sub">asked by ' + esc(d.by) + "</div>" : "") +
+      (d.researcher_only ? '<div class="sub">Only you can answer this: ' + esc(d.researcher_only) + "</div>" : d.decider_at ? '<div class="sub">' +
+        (Date.parse(d.decider_at) < Date.now() ? "The decider answers this next if you don't." : "The decider answers at " + when(d.decider_at) + " if you don't.") + " " +
+        (ctx.live ? btn("Keep it for me", ["decisions", d.id, "--keep"]) : "") + "</div>" : "") +
+      (d.error ? '<div class="err">Option ' + esc(d.failed_option || "") + " could not be applied: " + esc(d.error) + "</div>" : "") +
+      "<ul class=\"opts\">" + opts + "</ul></div>";
+  }
+
+  function board(state) {
+    var by = byId(state.narratives), rows = (state.board || []).slice(0, CAPS.board).map(function (id) {
+      var n = by[id], hl = n.health || {}, hs = hl.health || "";
+      if (hs === "stalled") hs += " " + (hl.days || 0) + "d";
+      var burn = n.burn != null ? Math.round(n.burn * 100) : null;
+      return '<tr data-cap="board"><td>' + link(H(state, n.id), "<b>" + esc(n.id) + "</b>") + "</td><td>" + link(H(state, n.id), esc(n.title)) +
+        (n.pinned ? " 📌" : "") + '<div class="sub">' + esc(words(n.one_line || n.thesis, 22)) + "</div>" + verdict(n.judgement) + "</td><td class=\"nw\">" + marks(n.marks) + " " +
+        esc(n.core_supported + "/" + n.core_total) + " core</td><td>" + badge(n.stage) + "</td><td>" + badge(hs || "-", hl.health || "") +
+        "</td><td>" + (burn != null ? '<span class="bar"><span style="width:' + Math.min(burn, 100) + '%"></span></span> ' + burn + "%" : "-") +
+        "</td><td>" + (n.running || []).length + "</td></tr>";
+    });
+    var tail = [];
+    if ((state.seeds || []).length) tail.push(state.seeds.length + " seed" + (state.seeds.length > 1 ? "s" : "") + " waiting");
+    tail.push("exploration pool " + (state.pool || []).length + "/" + (((state.home.limits || {}).exploration || {}).max_running || "?"));
+    var closed = (state.closed_narratives || []).map(function (i) { return by[i]; });
+    var comp = closed.filter(function (n) { return n.state === "complete"; }).length, drop = closed.filter(function (n) { return n.state === "dropped"; }).length;
+    if (comp || drop) tail.push(link(H(state, "archive"), comp + " complete · " + drop + " dropped (archive)"));
+    return '<table class="list board"><thead><tr><th></th><th>Narrative</th><th>Claims</th><th>Stage</th><th>Health</th><th>Budget</th><th>Running</th></tr></thead><tbody>' +
+      (rows.join("") || '<tr><td colspan="7" class="sub">No active narratives yet.</td></tr>') + "</tbody></table>" +
+      more((state.board || []).length - CAPS.board, H(state, "archive"), "narratives") + '<p class="tail">+ ' + tail.join(" · ") + "</p>";
+  }
+
+  // ------------------------------------------------------------ Narrative
+  function narrative(state, nid, ctx) {
+    ctx = ctx || {};
+    var n = byId(state.narratives)[nid];
+    if (!n) return header(state) + '<p class="empty">No narrative ' + esc(nid) + ".</p>";
+    var out = header(state, esc(n.id), "");
+    out += '<div class="title"><h1>' + esc(n.id) + " · " + esc(n.title) + "</h1><p>" + badge(n.stage) + " " +
+      (n.health ? badge(n.health.health, n.health.health) + " " : "") + "since " + day(n.created) + " · paper: " + link(H(state, n.id + "/paper"), esc(n.paper)) +
+      (ctx.live && n.state === "active" ? " " + btn(n.pinned ? "Unpin" : "Pin", ["narr", "set", n.id, "pinned", n.pinned ? "false" : "true"]) : "") + "</p></div>";
+    out += '<dl class="page">' + (n.page || []).map(function (q) {
+      return "<dt>" + esc(q.ask) + "</dt><dd>" + (q.items && q.items.length ? "<ul>" + q.items.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul>"
+        : (q.text ? md(q.text) : '<span class="sub">Not answered yet.</span>')) + "</dd>";
+    }).join("") + "</dl>";
+    out += judged(state, n.judgement, n.judgements, ctx);
+    out += section("Ledger", '<table class="list"><thead><tr><th>Claim</th><th></th><th>Status</th><th>Evidence</th></tr></thead><tbody>' +
+      n.claims.map(function (c) {
+        var evs = c.evidence || [];
+        var ev = evs.slice(0, 3).map(function (e) {
+          return link(H(state, e.hyp.split(".")[0]), esc(e.hyp)) + " " + esc(e.status) + (e.direction === "against" ? " <b>against</b>" : "") +
+            (e.strong ? "" : ' <span class="sub">(weak: ' + esc(e.short.join("; ")) + ")</span>");
+        }).join("<br>") + (evs.length > 3 ? '<br><span class="sub">+ ' + (evs.length - 3) + " more</span>" : "") || (c.targeting && c.targeting.length ? "testing in " + c.targeting.map(function (x) { return link(H(state, x), esc(x)); }).join(", ") : '<span class="sub">' + esc(c.still_needed || "no test yet") + "</span>");
+        var st = c.cut ? "cut" : c.status;
+        return "<tr><td><b>" + esc(c.id) + "</b> " + esc(c.role === "core" ? "core" : "supp.") + "</td><td>" + (c.cut ? "<s>" + esc(c.statement) + "</s>" : esc(c.statement)) +
+          (c.scope ? '<div class="sub">scope: ' + esc(c.scope) + "</div>" : "") + "</td><td>" + badge((MARK[st] || "") + " " + st, st) +
+          (c.override ? '<div class="sub">overridden</div>' : "") + "</td><td>" + ev + "</td></tr>";
+      }).join("") + "</tbody></table>");
+    var groups = Object.keys(n.by_claim || {}).map(function (cid) {
+      var xs = n.by_claim[cid];
+      return xs.length ? "<b>" + esc(cid) + ":</b> " + xs.slice(0, 6).map(function (e) {
+        return link(H(state, e.id), esc(e.id)) + " " + esc(e.verdict || e.state);
+      }).join(", ") + (xs.length > 6 ? " +" + (xs.length - 6) : "") : "";
+    }).filter(Boolean);
+    out += section("Experiments by claim", groups.length ? "<p>" + groups.join(" · ") + "</p>" : '<p class="sub">None yet.</p>',
+      (n.experiments || []).length + " in all");
+    if ((n.connections || []).length) {
+      out += section("Connections", '<ul class="rows">' + n.connections.slice(0, CAPS.connections).map(function (x) {
+        return "<li><b>" + esc(x.id) + "</b> " + esc(x.a) + " " + badge(x.type, x.type === "contradicts" ? "bad" : "") + " " + esc(x.b) + (x.state === "proposed" ? " " + badge("proposed", "warn") : "") + ' <span class="sub">' + esc(x.verdict_why || x.why) + "</span></li>";
+      }).join("") + "</ul>");
+    }
+    var hist = (n.history || []);
+    if (hist.length > 1) {
+      out += '<details><summary>Thesis history (' + hist.length + ")</summary><ul>" + hist.map(function (h) {
+        return "<li>v" + esc(h.version) + " " + day(h.time) + ": " + esc(h.thesis) + ' <span class="sub">' + esc(h.reason) + "</span></li>";
+      }).join("") + "</ul></details>";
+    }
+    var b = n.budget || {};
+    out += '<details><summary>Budget</summary><p>' + esc(n.spent_gpu_hours) + " GPU-hours spent" + (b.gpu_hours ? " of " + esc(b.gpu_hours) : " (no budget set)") +
+      " · " + tok(n.spent_tokens) + " tokens" + (b.tokens ? " of " + tok(b.tokens) : "") +
+      (n.spent_agent_hours ? " · " + esc(n.spent_agent_hours) + " agent-hours" + (b.agent_hours ? " of " + esc(b.agent_hours) : "") : "") +
+      (n.spent_usd ? " · " + esc(usd(n.spent_usd)) : "") +
+      (b.until ? " · until " + day(b.until) : "") + "</p></details>";
+    out += '<p class="tail">' + link(H(state, "map/" + n.id), "Map") + " · " + link(H(state, "timeline/" + n.id), "Timeline for " + esc(n.id)) + "</p>";
+    return out;
+  }
+
+  // ------------------------------------------------------------ Experiment
+  function experiment(state, detail, ctx) {
+    ctx = ctx || {};
+    var c = detail.card || {}, p = detail.page || {};
+    var out = header(state, (c.narrative ? link(H(state, c.narrative), esc(c.narrative)) + " / " : (c.pool ? "pool / " : "")) + esc(c.id));
+    var step = p.step != null && (c.state === "registered" || c.state === "running") ? " · step " + p.step + " of " + Math.max(p.steps - 1, 0) : "";
+    var tlabel = ((detail.template || {}).verdict_labels || {})[c.verdict] || c.verdict;
+    out += '<div class="title"><h1>' + esc(c.id) + " · " + esc(c.title) + "</h1><p>" + badge(c.state) + esc(step) +
+      (c.verdict ? " · verdict " + badge(tlabel, c.verdict === "GO" ? "supported" : c.verdict === "NO-GO" ? "refuted" : "weak") : "") +
+      " · template <code>" + esc(c.template) + "</code> · " + (c.narrative ? link(H(state, c.narrative), esc(c.narrative)) : "exploration pool" +
+      (c.explore_deadline ? ", due " + when(c.explore_deadline) : "")) + ((p.claims || []).length ? " ▸ " + esc(p.claims.join(", ")) : "") + "</p></div>";
+    if ((p.missing || []).length) out += '<p class="note">Still to answer for ' + esc(c.state) + ": " + esc(p.missing.join(", ")) + "</p>";
+    var eff = (byId(state.experiments)[c.id] || {}).effort;
+    if (eff) {
+      var spent = eff.sessions + " runner session" + (eff.sessions === 1 ? "" : "s") + ", " + (+eff.hours).toFixed(1) + " hours";
+      var cap = Object.keys(eff.budget || {}).filter(function (k) { return eff.budget[k]; }).map(function (k) { return eff.budget[k] + " " + k; }).join(" or ");
+      out += eff.over ? '<p class="note">' + badge("dead end", "bad") + " " + esc(spent) + " since anything settled" + (eff.level > 1 ? ", after a reroute" : "") +
+        ". No runner starts until it is " + (eff.level > 1 ? "parked or dropped" : "sharpened, repaired, pivoted or ended") + ".</p>"
+        : '<p class="sub">Since anything settled: ' + esc(spent) + (cap ? " (rerouted at " + esc(cap) + ")" : "") + "</p>";
+    }
+    out += '<dl class="page">' + (p.questions || []).map(function (q) {
+      var body = q.items && q.items.length ? "<ul>" + q.items.slice(0, 5).map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul>" +
+        (q.items.length > 5 ? '<p class="sub">+ ' + (q.items.length - 5) + " more in the details</p>" : "")
+        : (q.text ? md(q.text) : '<span class="sub">' + (q.due ? "Not answered yet." : "Later.") + "</span>");
+      return "<dt>" + esc(q.ask) + "</dt><dd>" + body + "</dd>";
+    }).join("") + "</dl>";
+    out += judged(state, (byId(state.experiments)[c.id] || {}).judgement, [], ctx);
+    out += '<h2 class="details-h">Details</h2>';
+    if (c.hunch) out += '<details open><summary>The hunch</summary><blockquote>' + esc(c.hunch) + "</blockquote></details>";
+    var df = c.design_fields || {};
+    if (Object.keys(df).length) out += "<details><summary>Design</summary><dl class=\"kv\">" + Object.keys(df).map(function (k) {
+      return "<dt>" + esc(k.replace(/_/g, " ")) + "</dt><dd>" + md(df[k]) + "</dd>"; }).join("") + "</dl></details>";
+    if ((c.ladder || []).length) out += "<details open><summary>Ladder</summary><table class=\"list\"><thead><tr><th>Step</th><th>Question</th><th>Cost</th><th>Go if</th><th>Outcome</th></tr></thead><tbody>" +
+      c.ladder.map(function (s) { return "<tr><td>" + esc(s.step) + "</td><td>" + esc(s.question) + "</td><td>" + esc(s.cost) + "</td><td>" + esc(s.go) +
+        "</td><td>" + badge(s.outcome || "pending", s.outcome === "pass" ? "supported" : s.outcome === "fail" ? "refuted" : s.outcome) + (s.note ? '<div class="sub">' + esc(s.note) + "</div>" : "") + "</td></tr>"; }).join("") + "</tbody></table></details>";
+    if ((c.hypotheses || []).length) out += "<details open><summary>Hypotheses (" + c.hypotheses.length + ")</summary><table class=\"list\"><thead><tr><th>Id</th><th>Claim</th><th>Statement</th><th>Prior</th><th>Status</th><th>Result</th></tr></thead><tbody>" +
+      c.hypotheses.map(function (h) { return "<tr><td>" + esc(h.id) + "</td><td>" + esc(h.claim || "exploratory") + "</td><td>" + esc(h.statement) + "</td><td>" + esc(h.prior) +
+        "</td><td>" + badge(h.status + (h.post_hoc ? " (post hoc)" : ""), h.status === "holds" ? "supported" : h.status === "fails" ? "refuted" : h.status) + "</td><td>" + esc(h.result) +
+        (h.qualifier ? '<div class="sub">' + esc(h.qualifier) + "</div>" : "") + "</td></tr>"; }).join("") + "</tbody></table></details>";
+    var facts = detail.facts || {}, fk = Object.keys(facts);
+    if (fk.length) out += "<details><summary>Facts (" + fk.length + ")</summary><table class=\"list\"><thead><tr><th>Name</th><th>Value</th><th>Source</th></tr></thead><tbody>" +
+      fk.map(function (k) { var v = facts[k].versions[facts[k].versions.length - 1];
+        return '<tr><td><code>' + esc(c.id + ":" + k) + "</code></td><td>" + esc(v.value) + (v.unit ? " " + esc(v.unit) : "") + (v.ci ? ' <span class="sub">95% CI ' + esc(v.ci[0]) + " to " + esc(v.ci[1]) + "</span>" : "") +
+          (v.seeds ? ' <span class="sub">' + esc(v.seeds) + " seeds</span>" : "") + (facts[k].versions.length > 1 ? ' <span class="sub">(v' + facts[k].versions.length + ")</span>" : "") +
+          "</td><td>" + esc(v.source) + "</td></tr>"; }).join("") + "</tbody></table></details>";
+    var val = c.validity || {};
+    if (Object.keys(val).length) out += "<details><summary>Validity checks</summary><ul>" + Object.keys(val).map(function (k) {
+      return "<li>" + esc(k.replace(/_/g, " ")) + " " + badge(val[k].result, val[k].result === "pass" ? "supported" : val[k].result === "fail" ? "refuted" : "") + ' <span class="sub">' + esc(val[k].note) + "</span></li>"; }).join("") + "</ul></details>";
+    if (detail.prereg) out += "<details><summary>Pre-registration</summary><p>Frozen " + when(detail.prereg.registered_at) + ". Kill: " + esc(detail.prereg.kill) + "</p><ul>" +
+      (detail.prereg.hypotheses || []).map(function (h) { return "<li><b>" + esc(h.id) + "</b> " + esc(h.statement) + ' <span class="sub">prior ' + esc(h.prior) + " ▸ " + esc(h.claim || "exploratory") + "</span></li>"; }).join("") +
+      "</ul>" + ((detail.prereg.amendments || []).length ? "<p>Amendments: " + detail.prereg.amendments.map(function (a) { return "#" + a.n + " " + esc(a.text); }).join("; ") + "</p>" : "") + "</details>";
+    if ((detail.signals || []).length) out += "<details open><summary>Signals (" + detail.signals.length + ")</summary><ul>" + detail.signals.map(function (s) {
+      return "<li>" + badge(s.severity, s.severity) + " <b>" + esc(s.id) + "</b> " + esc(s.title) + ' <span class="sub">' + esc(s.detector) + " ▸ " + esc(s.suggested_move) + " · " + esc(s.state) + "</span></li>"; }).join("") + "</ul></details>";
+    var revs = detail.reviews || [];
+    if (revs.length) out += "<details open><summary>Reviews (" + revs.length + ")</summary><ul class=\"log\">" + revs.slice().reverse().map(function (r) {
+      var pts = r.points || [], answers = r.answers || {}, critic = r.critic_host || (pts.filter(function (x) { return x.host; })[0] || {}).host;
+      var verdict = r.state === "closed" ? badge(r.verdict, r.verdict === "pass" ? "supported" : r.verdict === "fail" ? "refuted" : r.verdict) : badge("open", "warn");
+      return "<li><b>" + esc(r.id) + "</b> " + esc(r.kind) + " review " + verdict + (critic ? ' <span class="sub">critic on ' + esc(critic) +
+        (r.work_host ? ", work on " + esc(r.work_host) : "") + "</span>" : "") + (pts.length ? "<ul>" + pts.map(function (x) {
+          return "<li>" + esc(x.id) + (x.blocking ? " (blocking)" : "") + " " + esc(x.text) + ' <span class="sub">' + esc(x.by) + "</span>" +
+            (answers[x.id] || []).map(function (a) { return '<div class="sub">Answer: ' + esc(a.text) + " (" + esc(a.by) + ")</div>"; }).join("") + "</li>";
+        }).join("") + "</ul>" : "") + (r.why ? '<div class="sub">' + esc(r.verdict) + ": " + esc(r.why) + "</div>" : "") + "</li>";
+    }).join("") + "</ul></details>";
+    var log = detail.log || [];
+    out += "<details><summary>Log (" + (detail.log_total || log.length) + ")</summary><ul class=\"log\">" + log.slice(-CAPS.log).reverse().map(function (e) {
+      return "<li><span class=\"sub\">" + when(e.time) + "</span> " + badge(e.kind, "kind") + " " + md(e.text) + (e.by ? ' <span class="sub">' + esc(e.by) + "</span>" : "") + "</li>"; }).join("") +
+      "</ul>" + (log.length > CAPS.log ? '<p class="sub">Showing the last ' + CAPS.log + "; LOG.md has them all.</p>" : "") + "</details>";
+    if ((c.contributors || []).length) out += '<p class="tail">Contributors: ' + c.contributors.map(function (x) { return esc(x.name) + " (" + esc(x.kind) + ")"; }).join("; ") + "</p>";
+    return out;
+  }
+
+  // ------------------------------------------------------------ Inbox
+  function inbox(state, ctx, filter) {
+    ctx = ctx || {}; filter = filter || {};
+    var rows = (state.inbox || []).filter(function (h) {
+      return (!filter.source || h.source === filter.source) && (!filter.narrative || h.narrative === filter.narrative);
+    });
+    var srcs = {}; (state.inbox || []).forEach(function (h) { srcs[h.source] = (srcs[h.source] || 0) + 1; });
+    var out = header(state, "Inbox");
+    var ds = state.decisions || [], runs = runAsks(state), mail = openMail(state).slice().reverse();
+    var ord = (state.decider || {}).order || {}, first = ord.order || [], place = function (e) { var i = first.indexOf(e.id); return i < 0 ? 999 : i; };
+    runs = runs.slice().sort(function (x, y) { return place(x) - place(y); });
+    out += '<div class="title"><h1>Inbox</h1></div>' + whileAway(state, ctx) + section("Needs you (" + needs(state) + ")", needs(state) ?
+      ds.slice(0, CAPS.decisions).map(function (d) { return decision(d, ctx); }).join("") +
+      (ds.length > CAPS.decisions ? '<p class="sub">+ ' + (ds.length - CAPS.decisions) + " more decisions (lab.py decisions)</p>" : "") +
+      (runs.length > 1 && place(runs[0]) < 999 ? '<p class="note">Run <b>' + esc(runs[0].id) + "</b> first. " + md(ord.why) + "</p>" : "") +
+      runs.slice(0, CAPS.runs).map(function (e) { return runCard(state, e, ctx); }).join("") +
+      (runs.length > CAPS.runs ? '<p class="sub">+ ' + (runs.length - CAPS.runs) + " more to run (lab.py status)</p>" : "") +
+      mail.slice(0, CAPS.mail).map(function (m) { return message(m, ctx); }).join("") +
+      (mail.length > CAPS.mail ? '<p class="sub">+ ' + (mail.length - CAPS.mail) + " older messages (lab.py mail researcher --read)</p>" : "") :
+      '<p class="sub">Nothing needs you. Decisions and messages from the lab\'s agents show up here.</p>');
+    out += "<h2>Hunches (" + (state.inbox || []).length + ')</h2><p class="sub">The director sorts these by itself; step in only if you want to.' + (Object.keys(srcs).length > 1 ? " " : "") + Object.keys(srcs).map(function (k) {
+      return link(H(state, "inbox?source=" + k), esc(srcs[k] + " " + k)); }).join(" · ") + "</p>";
+    if (rows.length) out += '<table class="list"><thead><tr><th>Id</th><th>Hunch</th><th>From</th><th>For</th><th>Score</th><th></th></tr></thead><tbody>' + rows.slice(0, CAPS.inbox).map(function (h) {
+      var sc = (h.score || {}).value;
+      return '<tr data-cap="inbox"><td><b>' + esc(h.id) + "</b></td><td>" + esc(words(h.text, 30)) + "</td><td>" + esc(h.source) + ((h.parents || []).length ? " ← " + esc(h.parents.join(", ")) : "") +
+        "</td><td>" + esc((h.claims || []).join(", ") || h.narrative || "-") + "</td><td>" + (sc != null ? Number(sc).toFixed(2) : "") + "</td><td>" +
+        (ctx.live ? btn("Adopt", ["hunch", "adopt", h.id].concat(h.narrative ? ["--narrative", h.narrative] : ["--pool"]), { prompt: "The experiment's title, a question of 15 words at most" }) +
+          btn("Park", ["hunch", "park", h.id]) + btn("Reject", ["hunch", "reject", h.id], { prompt: "Why? (kept verbatim)" }) : "") + "</td></tr>";
+    }).join("") + "</tbody></table>" + (rows.length > CAPS.inbox ? '<p class="sub">Showing the top ' + CAPS.inbox + " of " + rows.length + " by score. Filter by source to see others.</p>" : "");
+    var props = (state.connections || []).filter(function (x) { return x.state === "proposed"; });
+    if (props.length) out += section("Proposed links (" + props.length + ")", '<p class="sub">Computed from results in different narratives. Each confirmed link files its hunch here.</p><ul class="rows">' +
+      props.slice(0, CAPS.connections).map(function (x) {
+        return "<li><b>" + esc(x.id) + "</b> " + link(H(state, String(x.a).split(/[.:]/)[0]), esc(x.a)) + " " + badge(x.type, x.type === "contradicts" ? "bad" : "") + " " +
+          link(H(state, String(x.b).split(/[.:]/)[0]), esc(x.b)) + ((x.also || []).length ? " and " + x.also.map(function (e) { return link(H(state, String(e).split(/[.:]/)[0]), esc(e)); }).join(", ") : "") +
+          ' <span class="sub">' + esc(x.why) + (x.test ? " Test: " + esc(x.test) : "") + "</span>" +
+          (ctx.live ? " " + btn("Confirm", ["connect", x.id, "--confirm"], { prompt: "Why does the link hold?" }) + btn("Reject", ["connect", x.id, "--reject"], { prompt: "Why not?" }) : "") + "</li>";
+      }).join("") + "</ul>");
+    var c = state.hunch_counts || {};
+    out += '<p class="tail">' + Object.keys(c).map(function (k) { return esc(c[k] + " " + k); }).join(" · ") + "</p>";
+    if (ctx.live) out += '<p>' + btn("File a hunch", ["hunch", "add"], { prompt: "Your hunch, in your own words" }) + "</p>";
+    return out;
+  }
+
+  // ------------------------------------------------------------ Map: a graph around one narrative
+  function map(state, nid) {
+    var by = byId(state.narratives), ids = (state.board || []).concat(state.seeds || []);
+    nid = nid || ids[0] || (state.narratives[0] || {}).id;
+    var n = by[nid];
+    var out = header(state, "Map");
+    if (!n) return out + '<p class="empty">No narratives yet.</p>';
+    out += '<div class="title"><h1>Map · ' + esc(n.id) + " " + esc(n.title) + "</h1><p>Focus: " + ids.slice(0, 10).map(function (i) {
+      return i === nid ? "<b>" + esc(i) + "</b>" : link(H(state, "map/" + i), esc(i)); }).join(" · ") + "</p></div>";
+    var claims = n.claims.filter(function (c) { return !c.cut; });
+    var ex = byId(state.experiments);
+    var W = 900, rowH = 70, H_ = Math.max(claims.length * rowH + 60, 200);
+    var s = '<svg class="map" viewBox="0 0 ' + W + " " + H_ + '" role="img" aria-label="Map of ' + esc(n.id) + '">';
+    var cx = 360, ny = H_ / 2;
+    s += '<g class="node narr"><rect x="20" y="' + (ny - 24) + '" width="200" height="48" rx="6"></rect><text x="30" y="' + (ny - 4) + '">' + esc(n.id) + '</text><text class="sub" x="30" y="' + (ny + 14) + '">' + esc(words(n.title, 5)) + "</text></g>";
+    claims.forEach(function (c, i) {
+      var y = 40 + i * rowH;
+      s += '<path class="edge" d="M220 ' + ny + " C 280 " + ny + ", 280 " + (y + 18) + ", " + cx + " " + (y + 18) + '"></path>';
+      s += '<g class="node claim ' + esc(c.status) + '"><rect x="' + cx + '" y="' + y + '" width="230" height="36" rx="6"></rect><text x="' + (cx + 8) + '" y="' + (y + 15) + '">' +
+        esc(c.id + " " + (MARK[c.status] || "") + " " + c.status) + '</text><text class="sub" x="' + (cx + 8) + '" y="' + (y + 30) + '">' + esc(words(c.statement, 6)) + "</text></g>";
+      (n.by_claim[c.id] || []).slice(0, 5).forEach(function (e, j) {
+        var x = 640 + j * 50;
+        s += '<line class="edge" x1="' + (cx + 230) + '" y1="' + (y + 18) + '" x2="' + (x + 20) + '" y2="' + (y + 18) + '"></line>';
+        s += '<a href="#' + esc(H(state, e.id)) + '"><g class="node exp ' + esc(e.verdict || e.state) + '"><circle cx="' + (x + 20) + '" cy="' + (y + 18) + '" r="16"></circle><text x="' + (x + 20) + '" y="' + (y + 22) + '" text-anchor="middle">' + esc(e.id.slice(1)) + "</text></g></a>";
+      });
+    });
+    s += "</svg>";
+    out += s;
+    var cons = n.connections || [];
+    out += section("Connections out", cons.length ? '<ul class="rows">' + cons.slice(0, CAPS.connections).map(function (x) {
+      var other = x.other || (String(x.a).indexOf(n.id) === 0 ? x.b : x.a), oid = String(other).split(/[.:]/)[0];
+      return "<li>" + badge(x.type, x.type === "contradicts" ? "bad" : x.type === "supports" ? "supported" : "") + " " + (by[oid] ? link(H(state, "map/" + oid), esc(other)) : esc(other)) + ' <span class="sub">' + esc(x.why) + "</span></li>";
+    }).join("") + "</ul>" : '<p class="sub">None recorded.</p>');
+    return out;
+  }
+
+  // ------------------------------------------------------------ Knowledge
+  function knowledge(state, q) {
+    var titles = { holds: "What holds", fails: "What failed (don't re-run without a new angle)", open: "Open questions", lesson: "Lessons about method" };
+    var all = (state.knowledge || []).filter(function (k) { return !q || (k.claim + " " + k.id).toLowerCase().indexOf(String(q).toLowerCase()) >= 0; });
+    var out = header(state, "Knowledge") + '<div class="title"><h1>Knowledge</h1><p>' + all.length + " entries" + (q ? " matching “" + esc(q) + "”" : "") + "</p></div>";
+    ["holds", "fails", "open", "lesson"].forEach(function (k) {
+      var xs = all.filter(function (e) { return e.kind === k; });
+      out += section(titles[k] + " (" + xs.length + ")", xs.length ? '<ul class="rows">' + xs.slice(0, CAPS.knowledge).map(function (e) {
+        return '<li data-cap="knowledge"><b>' + esc(e.id) + "</b> " + md(e.claim) + (e.strength ? " <i>" + esc(e.strength) + "</i>" : "") + ' <span class="sub">' +
+          (e.exps || []).map(function (x) { return link(H(state, x), esc(x)); }).join(", ") + " · " + day(e.since) + "</span></li>";
+      }).join("") + "</ul>" + (xs.length > CAPS.knowledge ? '<p class="sub">+ ' + (xs.length - CAPS.knowledge) + " older; search to find them.</p>" : "") : '<p class="sub">None yet.</p>');
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------ Timeline: lanes are narratives, milestones only
+  function timeline(state, focus) {
+    var ms = (state.timeline || []).filter(function (m) { return !focus || m.lane === focus; });
+    var out = header(state, "Timeline");
+    var r = state.range || {};
+    out += '<div class="title"><h1>Timeline' + (focus ? " · " + esc(focus) : "") + "</h1><p>" + (r.first ? when(r.first) + " → " + when(r.last) + " · " : "") +
+      esc(ms.length) + " milestones of " + esc(r.events || 0) + " events" + (focus ? " · " + link(H(state, "timeline"), "all lanes") : "") + "</p></div>";
+    if (!ms.length) return out + '<p class="empty">Nothing yet.</p>';
+    var lanes = [], seen = {};
+    ms.forEach(function (m) { if (!seen[m.lane]) { seen[m.lane] = 1; lanes.push(m.lane); } });
+    var t0 = Date.parse(ms[0].t), t1 = Date.parse(ms[ms.length - 1].t); if (t1 <= t0) t1 = t0 + 3600e3;
+    var W = 900, L = 90, laneH = 26, Hh = lanes.length * laneH + 30;
+    var svg = '<svg class="timeline" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="Milestones by narrative">';
+    lanes.forEach(function (ln, i) {
+      var y = 20 + i * laneH;
+      svg += '<text x="4" y="' + (y + 4) + '" class="lane">' + esc(ln) + '</text><line class="laneline" x1="' + L + '" y1="' + y + '" x2="' + (W - 10) + '" y2="' + y + '"></line>';
+    });
+    ms.forEach(function (m) {
+      var x = L + (W - L - 20) * (Date.parse(m.t) - t0) / (t1 - t0), y = 20 + lanes.indexOf(m.lane) * laneH;
+      svg += '<circle class="ms ' + esc(m.kind) + '" cx="' + x.toFixed(1) + '" cy="' + y + '" r="5"><title>' + esc(when(m.t) + " " + m.kind + " " + m.target + ": " + m.text) + "</title></circle>";
+    });
+    svg += '<text x="' + L + '" y="' + (Hh - 4) + '" class="sub">' + esc(when(ms[0].t)) + '</text><text x="' + (W - 10) + '" y="' + (Hh - 4) + '" class="sub" text-anchor="end">' + esc(when(ms[ms.length - 1].t)) + "</text></svg>";
+    out += svg;
+    out += section("Latest milestones", '<ul class="log">' + ms.slice(-CAPS.timeline).reverse().map(function (m) {
+      return "<li><span class=\"sub\">" + when(m.t) + "</span> " + badge(m.kind, "kind") + " " + link(H(state, m.lane === "home" || m.lane === "pool" || m.lane === "other" ? m.target : m.lane), esc(m.target)) + " " + md(m.text) + "</li>";
+    }).join("") + "</ul>");
+    return out;
+  }
+
+  // ------------------------------------------------------------ Operations
+  function operations(state, ctx) {
+    ctx = ctx || {};
+    var o = state.operations || {}, out = header(state, "Operations") + '<div class="title"><h1>Operations</h1></div>';
+    var hb = o.heartbeat;
+    if (hb) {
+      var hbBody = hb.state === "never run" ? '<p class="sub">Not started. <code>lab.py run</code> keeps the lab going: it ticks, polls compute and starts the agents the lab needs.</p>' :
+        "<p>" + badge(hb.state, hb.state === "running" ? "supported" : "warn") + (hb.every ? " every " + esc(hb.every) + " minutes" : "") +
+        (hb.last_beat ? " · last beat " + when(hb.last_beat) : "") + (hb.next_beat ? " · next " + when(hb.next_beat) : "") + "</p>" +
+        ((hb.spawned || []).length ? "<ul>" + hb.spawned.map(function (x) { return "<li>started " + esc(x.name) + ": " + esc(x.why) + "</li>"; }).join("") + "</ul>" : "") +
+        ((hb.paused || []).length ? "<p>" + badge("paused", "bad") + " " + esc(hb.paused[0]) + "</p>" : "") +
+        ((hb.skipped || []).length ? "<details><summary>Held back (" + hb.skipped.length + ")</summary><ul>" + hb.skipped.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" : "") +
+        ((hb.errors || []).length ? '<p class="err">' + esc(hb.errors.join("; ")) + "</p>" : "");
+      out += section("Heartbeat", hbBody);
+    }
+    var sp = o.spend;
+    if (sp) {
+      var td = sp.today || {}, wk = sp.week || {}, cp = sp.caps || {};
+      var capTok = cp.home_tokens_per_day || cp.tokens_per_day;
+      var spBody = "<p><b>Today</b> " + tok(td.tokens) + " tokens" + (capTok ? " of " + tok(capTok) : "") + (td.usd ? " · " + esc(usd(td.usd)) : "") +
+        " · " + esc(td.agent_hours || 0) + " agent-hours in " + esc(td.sessions || 0) + " sessions · " + esc(td.gpu_hours || 0) + " GPU-hours</p>" +
+        '<p class="sub">in ' + tok(td.input) + ", out " + tok(td.output) + ", cache read " + tok(td.cache_read) + ", cache write " + tok(td.cache_write) + "</p>" +
+        "<p><b>7 days</b> " + tok(wk.tokens) + " tokens" + (wk.usd ? " · " + esc(usd(wk.usd)) : "") + " · " + esc(wk.agent_hours || 0) + " agent-hours · " +
+        esc(wk.gpu_hours || 0) + " GPU-hours</p>" + (td.usd || wk.usd ? '<p class="sub">Dollars are what the tokens would cost on the API. With a Claude subscription, use within the plan\'s limits isn\'t billed; extra usage past a limit can be. ' + link(H(state, "usage"), "▸ usage by session") + '</p>' : "") +
+        ((sp.over || []).length ? "<p>" + badge("over a cap", "bad") + " " + esc(sp.over.join("; ")) + "</p>" : "");
+      var days = (sp.days || []).filter(function (d) { return d.tokens || d.gpu_hours || d.usd; });
+      if (days.length) spBody += '<table class="list"><thead><tr><th>Day</th><th>Tokens</th><th>$ list</th><th>Agent-h</th><th>GPU-h</th></tr></thead><tbody>' +
+        days.map(function (d) { return "<tr><td>" + esc(d.day) + "</td><td>" + tok(d.tokens) + "</td><td>" + esc((+d.usd || 0).toFixed(2)) + "</td><td>" + esc(d.agent_hours) + "</td><td>" + esc(d.gpu_hours) + "</td></tr>"; }).join("") + "</tbody></table>";
+      var bn = sp.by_narrative || {}, bk = Object.keys(bn);
+      if (bk.length) spBody += "<details><summary>By narrative (" + bk.length + ")</summary><ul>" + bk.map(function (k) {
+        return "<li>" + link(H(state, k), esc(k)) + " " + tok(bn[k].tokens) + " tokens · " + esc(bn[k].gpu_hours) + " GPU-hours</li>"; }).join("") + "</ul></details>";
+      var br = sp.by_role || {}, rk = Object.keys(br);
+      if (rk.length) spBody += "<details><summary>By role</summary><ul>" + rk.map(function (k) {
+        return "<li>" + esc(k) + " " + tok(br[k].tokens) + " tokens in " + esc(br[k].sessions) + " sessions</li>"; }).join("") + "</ul></details>";
+      out += section("Spend", spBody);
+    }
+    var prog = inProgress(state);
+    out += section("Experiments in progress (" + prog.length + ")", prog.length ? '<ul class="rows">' + prog.slice(0, CAPS.progress).map(function (e) { return expLine(state, e); }).join("") + "</ul>" : '<p class="sub">None.</p>');
+    var sig = (state.signals || []).filter(function (s) { return s.state === "open"; });
+    out += section("Signals (" + sig.length + " open)", '<table class="list"><thead><tr><th>Id</th><th>Severity</th><th>Detector</th><th>Target</th><th>Title</th><th>Move</th><th></th></tr></thead><tbody>' +
+      sig.slice(0, CAPS.signals).map(function (s) {
+        return "<tr><td>" + esc(s.id) + "</td><td>" + badge(s.severity, s.severity) + "</td><td>" + esc(s.detector) + (s.kind === "judged" ? " (judged " + esc(s.confidence) + ")" : "") +
+          "</td><td>" + link(H(state, s.target), esc(s.target)) + "</td><td>" + esc(s.title) + "</td><td>" + esc(s.suggested_move) + "</td><td>" +
+          (ctx.live ? btn("Dismiss", ["signal", "dismiss", s.id], { prompt: "Why dismiss it? (tunes the detector)" }) : "") + "</td></tr>";
+      }).join("") + "</tbody></table>" + (sig.length > CAPS.signals ? '<p class="sub">+ ' + (sig.length - CAPS.signals) + " more (lab.py signal list)</p>" : ""));
+    var ag = o.agents || [];
+    out += section("Agents (" + ag.length + ")", ag.length ? '<table class="list"><thead><tr><th>Agent</th><th>Role</th><th>Host</th><th>Target</th><th>State</th><th>Last active</th><th>Tokens</th><th></th></tr></thead><tbody>' +
+      ag.slice(0, CAPS.agents).map(function (a) {
+        return "<tr><td>" + esc(a.name) + "</td><td>" + esc(a.role) + "</td><td>" + esc(a.host || "claude") + (a.host_note ? ' <span class="sub">' + esc(a.host_note) + "</span>" : "") +
+          "</td><td>" + esc(a.target) + "</td><td>" + badge(a.state, a.state) + (a.silent_stop ? ' <span class="sub">stopped: quiet inside one reply</span>' : "") + "</td><td>" + when(a.last_active || a.started) + "</td><td>" +
+          (a.tokens ? tok(a.tokens) + (a.usd != null ? ' <span class="sub">$' + esc((+a.usd).toFixed(2)) + "</span>" : "") : "") + "</td><td>" +
+          (ctx.live && (a.state === "running" || a.state === "idle") ? btn("Stop", ["stop", a.name], { confirm: "Stop " + a.name + "?" }) : "") + "</td></tr>";
+      }).join("") + "</tbody></table>" : '<p class="sub">No agents recorded. Start the heartbeat with <code>lab.py run</code>, or one agent with <code>lab.py spawn director ' + esc(hid(state)) + "</code>.</p>");
+    var jobs = o.jobs || [];
+    out += section("Compute", "<p>" + esc(o.gpus_running || 0) + " GPUs running" + (o.gpu_cap ? " (cap " + esc(o.gpu_cap) + ")" : "") + " · " + esc(o.gpu_hours_week || 0) +
+      " GPU-hours this week" + (o.gpu_hours_week_budget ? " of " + esc(o.gpu_hours_week_budget) : "") + "</p>" + (jobs.length ? '<table class="list"><thead><tr><th>Job</th><th>Where</th><th>Experiment</th><th>State</th><th>GPUs</th><th>Elapsed</th><th></th></tr></thead><tbody>' +
+      jobs.slice(0, CAPS.jobs).map(function (j) {
+        var said = j.hold_reason || j.why || (j.state === "REJECTED" ? j.check : ""), going = /^(CHECK|HELD|PENDING|RUNNING)$/.test(j.state);
+        return "<tr><td>" + esc(j.id) + "</td><td>" + esc(j.cluster === "local" ? "this computer" : j.cluster) + "</td><td>" + link(H(state, j.exp), esc(j.exp)) + " s" + esc(j.step) + "</td><td>" +
+          badge(JOB[j.state] || String(j.state).toLowerCase(), /FAILED|TIMEOUT|MEMORY|NODE/.test(j.state) ? "bad" : j.state === "COMPLETED" ? "supported" : "") + (said ? ' <span class="sub">' + esc(words(said, 24)) + "</span>" : "") +
+          "</td><td>" + esc(j.gpus) + "</td><td>" + esc(j.elapsed || "") + "</td><td>" + (ctx.live && going ? btn("Cancel", ["compute", "cancel", j.id], { confirm: "Cancel " + j.id + "?" }) : "") + "</td></tr>"; }).join("") + "</tbody></table>" : ""));
+    var bud = o.budgets || {};
+    out += section("Budgets", Object.keys(bud).length ? '<ul class="rows">' + Object.keys(bud).map(function (k) {
+      return "<li>" + link(H(state, k), esc(k)) + " " + esc(bud[k].spent) + " GPU-hours" + (bud[k].budget ? " of " + esc(bud[k].budget) : "") + "</li>"; }).join("") + "</ul>" : '<p class="sub">No narrative budgets set.</p>');
+    var det = o.detectors || {}, dk = Object.keys(det).sort();
+    out += section("Detector health", dk.length ? '<table class="list"><thead><tr><th>Detector</th><th>Firings</th><th>Open</th><th>Acted on</th><th>Dismissed</th></tr></thead><tbody>' +
+      dk.map(function (k) { var d = det[k]; return "<tr><td>" + esc(k) + "</td><td>" + esc(d.firings) + "</td><td>" + esc(d.open) + "</td><td>" + esc(d.acted) + "</td><td>" + esc(d.dismissed) + "</td></tr>"; }).join("") + "</tbody></table>" : '<p class="sub">No detector has fired yet.</p>');
+    var t = state.trust || {};
+    out += section("How the lab's calls have held up", "<p>" + esc(t.decisions_answered || 0) + " decisions answered, " + esc(t.decisions_defaulted || 0) + " resolved by default, " +
+      esc(t.defaults_reversed || 0) + " defaults later reversed · the decider answered " + esc(t.decisions_decided || 0) + " and judged " + esc(t.judgements || 0) +
+      ", and you overruled " + esc((t.decided_overruled || 0) + (t.judgements_overruled || 0)) + " · " + esc(t.drops_revived || 0) + " drops revived · " + esc(t.critic_blocks || 0) + " critic blocks</p>");
+    var leases = o.leases || [];
+    if (leases.length) out += "<details><summary>Leases (" + leases.length + ")</summary><ul>" + leases.map(function (l) {
+      return "<li>" + esc(l.target) + " · " + esc(l.agent) + " · renewed " + when(l.renewed) + (l.expired ? " " + badge("expired", "warn") : "") + "</li>"; }).join("") + "</ul></details>";
+    return out;
+  }
+
+  // ------------------------------------------------------------ Usage: who used each 5-hour session
+  // One row per session, as a bar of the whole allowance: each experiment (colored by its narrative), the rest of the lab,
+  // then what the account did outside the lab. Past the 100% line is extra usage.
+  function usage(state, ctx) {
+    var u = (state.operations || {}).usage, out = header(state, "Usage") + '<div class="title"><h1>Usage</h1><p>How much of each 5-hour Claude session was used, and by what. GPUs requested and running.</p></div>';
+    var ss = u ? (u.sessions || []).slice(0, CAPS.sessions) : [];
+    var ex = byId(state.experiments), narr = (state.narratives || []).map(function (n) { return n.id; }).sort(), titles = byId(state.narratives);
+    function part(key) { // a stored key -> what it is here
+      if (key === "outside") return { id: "outside", order: "~~", cls: "u-out", label: "you", name: "You, outside the lab" };
+      var h = key.split(":")[0], t = key.split(":")[1];
+      if (h !== hid(state)) return { id: "homes", order: "~2", cls: "u-lab", label: "other homes", name: "Other homes in this lab" };
+      if (!/^E/.test(t)) return { id: "lab", order: "~1", cls: "u-lab", label: "lab", name: "Director and other lab work" };
+      var n = (ex[t] || {}).narrative || "", i = narr.indexOf(n);
+      return { id: t, order: (i < 0 ? "~0" : ("0" + i).slice(-2)) + t, cls: i >= 0 && i < 8 ? "u" + (i + 1) : "u-lab", narr: i >= 0 && i < 8 ? n : "", label: t, name: t + (ex[t] ? " · " + ex[t].title : "") };
+    }
+    function split(o) { // parts in a fixed order, equal ids added up
+      var by = {};
+      Object.keys(o || {}).forEach(function (k) { var p = part(k); by[p.id] = by[p.id] || Object.assign({ v: 0 }, p); by[p.id].v += o[k]; });
+      return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.order < b.order ? -1 : 1; });
+    }
+    function sum(o) { return Object.keys(o || {}).reduce(function (a, k) { return a + o[k]; }, 0); }
+    function pct(v) { return (v > 0 && v < 1 ? "under 1" : Math.round(v)) + "%"; }
+    function span(s) { return when(s.start) + " to " + when(s.resets).split(", ")[1]; }
+    var gpu = u && u.gpus ? gpuUse(state, u.gpus, part, ctx) : "";
+    if (u && (u.host === "supervised" || u.host === "codex" && !u.now)) return header(state, "Usage") +
+      '<div class="title"><h1>Usage</h1><p>Check account usage in your Codex client. This lab runs in a supervised session.</p></div>' + gpu;
+    if (!ss.length) return out + '<p class="empty">No Claude usage reported yet. It fills in once the heartbeat has run agents.</p>' + gpu;
+    var max = Math.max.apply(null, [100].concat(ss.map(function (s) { return 100 + sum(s.extra); }))), used = {}, now = u.now || {}, w = now.windows || {};
+    out += section("Now", "<p>" + (w.five_hour ? "<b>" + pct(w.five_hour.used * 100) + "</b> of this 5-hour session, resets " + when(w.five_hour.resets) : "No report yet for this 5-hour session") +
+      (w.seven_day ? " · <b>" + pct(w.seven_day.used * 100) + "</b> of the week, resets " + when(w.seven_day.resets) : "") + (now.extra ? " " + badge("on extra usage", "bad") : "") + (now.seen ? ' <span class="sub">as reported ' + ago(now.seen) + "</span>" : "") + "</p>" +
+      '<p class="sub">' + (u.allow_extra ? "The lab keeps going past the limits, on extra usage (<code>run.allow_extra_usage</code>)." :
+        "The lab starts no Claude agents from " + esc(u.pause_at) + "% of the 5-hour limit or " + esc(u.weekly_pause_at != null ? u.weekly_pause_at : u.pause_at) +
+        "% of the week, and stops the live ones at " + esc(u.stop_at) + "%. They start again by themselves after the reset.") + "</p>" +
+      (u.codex && u.codex.sessions_week ? '<p class="sub">Codex agents: ' + tok(u.codex.tokens_day) + " tokens today, " + tok(u.codex.tokens_week) + " this week in " +
+        esc(u.codex.sessions_week) + " sessions. Codex reports no share of its plan: check it in your Codex client.</p>" : "")) + gpu;
+    var rows = ss.map(function (s) {
+      var lab = 0, outside = 0, more_ = sum(s.extra);
+      function seg(p, extra) {
+        if (!extra) { if (p.id === "outside") outside += p.v; else lab += p.v; }
+        used[p.cls] = p; var width = 100 * p.v / max;
+        return '<span class="useg ' + p.cls + (extra ? " uextra" : "") + '" tabindex="0" style="width:' + width.toFixed(2) + '%" data-tip="' + attr([pct(p.v) + (extra ? " on extra usage" : " of the session"), p.name, span(s)]) + '">' +
+          (width >= (p.label.length > 4 ? 9 : 4.5) ? "<span>" + esc(p.label) + "</span>" : "") + "</span>";
+      }
+      var bar = split(s.parts).map(function (p) { return seg(p, false); }).join("");
+      var gap = Math.max(0, 100 - sum(s.parts));
+      if (more_) bar += '<span class="ufree" style="width:' + (100 * gap / max).toFixed(2) + '%"></span>' + split(s.extra).map(function (p) { return seg(p, true); }).join("");
+      s._lab = lab; s._out = outside;
+      return '<div class="urow" data-cap="sessions"><div class="uwhen">' + span(s) + '</div><div class="ubar"><div class="utrack" style="width:' + (10000 / max).toFixed(2) + '%"></div>' + bar +
+        '</div><div class="uval"><b>' + pct(sum(s.parts)) + "</b>" + (more_ ? '<div class="uover">+ ' + pct(more_) + " extra</div>" : "") + "</div></div>";
+    }).join("");
+    var key = Object.keys(used).filter(function (c) { return /^u\d/.test(c); }).sort().map(function (c) {
+      return '<span class="ukey"><i class="' + c + '"></i>' + link(H(state, used[c].narr), esc(used[c].narr)) + " " + esc((titles[used[c].narr] || {}).title || "") + "</span>"; });
+    if (used["u-lab"]) key.push('<span class="ukey"><i class="u-lab"></i>Director and other lab work</span>');
+    if (used["u-out"]) key.push('<span class="ukey"><i class="u-out"></i>You, outside the lab</span>');
+    if (max > 100) key.push('<span class="ukey"><i class="u-lab uextra"></i>Striped, past the line: extra usage</span>');
+    out += section("Each 5-hour session", '<div class="ulegend">' + key.join("") + '</div><div class="uchart">' + rows + '<div class="urow uaxis"><div></div><div class="ubar">' +
+      [0, 25, 50, 75, 100].map(function (t) { return '<span style="left:' + (100 * t / max).toFixed(2) + '%">' + t + "%</span>"; }).join("") + "</div><div></div></div></div>" +
+      '<p class="sub">Claude reports the total. The split is an estimate: each message recorded on this computer, weighted by its list price. Anything you did on claude.ai or another machine is spread over the rest. Sessions when no agent ran aren\'t shown.</p>' +
+      '<details><summary>As a table</summary><table class="list"><thead><tr><th>Session</th><th>Used</th><th>Lab</th><th>You</th><th>Extra usage</th><th>Week so far</th><th>By experiment</th></tr></thead><tbody>' + ss.map(function (s) {
+        return "<tr><td>" + span(s) + "</td><td>" + pct(sum(s.parts)) + "</td><td>" + pct(s._lab) + "</td><td>" + pct(s._out) + "</td><td>" + (sum(s.extra) ? pct(sum(s.extra)) + " from " + when(s.extra_from).split(", ")[1] : "-") + "</td><td>" + pct(s.week) + "</td><td>" +
+          split(s.parts).filter(function (p) { return p.id !== "outside"; }).map(function (p) { return esc(p.label) + " " + pct(p.v); }).join(", ") + "</td></tr>"; }).join("") + "</tbody></table></details>");
+    var tot = {}, cost = {};
+    ss.forEach(function (s) {
+      [s.parts, s.extra].forEach(function (o) { split(o).forEach(function (p) { tot[p.id] = tot[p.id] || Object.assign({}, p, { v: 0 }); tot[p.id].v += p.v; }); });
+      split(s.usd).forEach(function (p) { cost[p.id] = (cost[p.id] || 0) + p.v; }); });
+    var order = Object.keys(tot).sort(function (a, b) { return tot[b].v - tot[a].v; }), top = order.length ? tot[order[0]].v : 1;
+    out += section("Over these " + ss.length + " session" + (ss.length > 1 ? "s" : ""), '<table class="list"><thead><tr><th>What</th><th>Share of one session</th><th></th><th>$ list</th></tr></thead><tbody>' + order.slice(0, 20).map(function (k) {
+      var p = tot[k]; return "<tr><td>" + (/^E/.test(k) ? link(H(state, k), "<b>" + esc(k) + "</b>") + ' <span class="sub">' + esc((ex[k] || {}).title || "") + "</span>" : esc(p.name)) + '</td><td class="nw">' + pct(p.v) +
+        '</td><td><span class="umini ' + p.cls + '" style="width:' + (120 * p.v / top).toFixed(0) + 'px"></span></td><td>' + (cost[k] || 0).toFixed(2) + "</td></tr>"; }).join("") + "</tbody></table>",
+      link(H(state, "ops"), "tokens by day, role and agent"));
+    return out;
+  }
+
+  // GPUs the account has asked for on each cluster, and the part that is running: the lab's jobs and the researcher's own.
+  // Solid is running, faded is waiting. `part` turns a stored key into what it is on this page.
+  function gpuUse(state, g, part, ctx) {
+    var cs = g.clusters || [], live = ctx && ctx.live;
+    var rules = "<p>On clusters, the lab may use " + (g.max_gpus ? "up to <b>" + esc(g.max_gpus) + "</b> GPUs at once" : "<b>no</b> GPUs") + " " +
+      (live ? btn("Change", ["compute", "limit"], { prompt: "The most GPUs the lab may use at once, on all clusters together (0: none)", need: true }) : "") +
+      " · Jobs on this computer: <b>" + (g.local_on ? "on" : "off") + "</b> " +
+      (live ? btn(g.local_on ? "Turn off" : "Turn on", ["compute", "local", g.local_on ? "off" : "on"], g.local_on ? {} : { confirm: "Let the lab run checked jobs on this computer, in a sandbox, one at a time?" }) : "") + "</p>";
+    if (!cs.length) return section("GPUs", rules) + section("GPUs", '<p class="sub">No cluster to watch yet. To count GPUs without letting the lab submit there: <code>lab.py config compute.clusters.&lt;name&gt; \'{"host": "&lt;ssh host&gt;", "submit": false}\'</code></p>');
+    var max = Math.max.apply(null, [1].concat(cs.map(function (c) { return Math.max(c.requested, c.cap || 0); })));
+    function on(j) { return j.state === "RUNNING" || j.state === "COMPLETING"; }
+    function n(v) { return v + " GPU" + (v === 1 ? "" : "s"); }
+    var bars = cs.map(function (c) {
+      var by = {};
+      (c.jobs || []).forEach(function (j) { var p = part(j.who), k = (on(j) ? "0" : "1") + p.order; by[k] = by[k] || { p: p, on: on(j), v: 0 }; by[k].v += j.gpus; });
+      var bar = Object.keys(by).sort().map(function (k) {
+        var b = by[k], w = 100 * b.v / max;
+        return '<span class="useg ' + b.p.cls + (b.on ? "" : " uwait") + '" tabindex="0" style="width:' + w.toFixed(2) + '%" data-tip="' + attr([n(b.v) + (b.on ? " running" : " waiting"), b.p.name, c.cluster]) + '">' +
+          (w >= 6 ? "<span>" + esc(b.p.label) + " " + b.v + "</span>" : "") + "</span>"; }).join("");
+      var note = c.error ? badge("no answer", "warn") + ' <span class="sub">' + (c.seen ? "last seen " + when(c.seen) : esc(c.error)) + "</span>" : c.watched_only ? '<span class="sub">watched only</span>' : "";
+      return '<div class="urow"><div class="uwhen">' + esc(c.cluster === "local" ? "this computer" : c.cluster) + (note ? "<br>" + note : "") + '</div><div class="ubar">' + bar + '</div><div class="uval"><b>' + esc(c.running) + "</b> of " + esc(c.requested) + "</div></div>";
+    }).join("");
+    var jobs = [].concat.apply([], cs.map(function (c) { return (c.jobs || []).map(function (j) { return Object.assign({ cluster: c.cluster }, j); }); }))
+      .sort(function (a, b) { return on(b) - on(a) || b.gpus - a.gpus; });
+    var seen = cs.map(function (c) { return c.seen; }).filter(Boolean).sort()[0];
+    var out = rules + "<p><b>" + esc(g.running) + "</b> running of <b>" + esc(g.requested) + "</b> requested" + (seen ? ' <span class="sub">seen ' + ago(seen) + "</span>" : "") + "</p>" + '<div class="uchart">' + bars + "</div>" +
+      '<p class="sub">Solid is running, faded is waiting in the queue. Every job of your account counts, the lab\'s and your own. A running GPU is one Slurm has handed out; how hard it works isn\'t measured.</p>';
+    if (jobs.length) out += "<details" + (jobs.length <= 8 ? " open" : "") + "><summary>Jobs (" + jobs.length + ')</summary><table class="list"><thead><tr><th>Job</th><th>Cluster</th><th>For</th><th>State</th><th>GPUs</th><th>Running for</th></tr></thead><tbody>' +
+      jobs.slice(0, CAPS.jobs).map(function (j) { var p = part(j.who); return "<tr><td>" + esc(j.name || j.id) + ' <span class="sub">' + esc(j.id) + "</span></td><td>" + esc(j.cluster) + "</td><td>" + (/^E/.test(p.id) ? link(H(state, p.id), esc(p.id)) : esc(p.label)) + "</td><td>" +
+        badge(j.state.toLowerCase(), on(j) ? "supported" : "") + (j.reason ? ' <span class="sub">' + esc(j.reason) + "</span>" : "") + "</td><td>" + esc(j.gpus) + "</td><td>" + (on(j) ? esc(j.elapsed) : "") + "</td></tr>"; }).join("") +
+      "</tbody></table>" + (jobs.length > CAPS.jobs ? '<p class="sub">+ ' + (jobs.length - CAPS.jobs) + " more</p>" : "") + "</details>";
+    var days = (g.days || []).filter(function (d) { return d.peak_requested; });
+    if (days.length) out += '<details><summary>By day</summary><table class="list"><thead><tr><th>Day (UTC)</th><th>GPU-hours, lab</th><th>GPU-hours, you</th><th>Most running at once</th><th>Most requested at once</th></tr></thead><tbody>' + days.map(function (d) {
+      var you = (d.hours || {}).outside || 0, all = Object.keys(d.hours || {}).reduce(function (a, k) { return a + d.hours[k]; }, 0);
+      return "<tr><td>" + esc(d.day) + "</td><td>" + (all - you).toFixed(1) + "</td><td>" + you.toFixed(1) + "</td><td>" + esc(d.peak_running) + "</td><td>" + esc(d.peak_requested) + "</td></tr>"; }).join("") + "</tbody></table></details>";
+    return section("GPUs", out);
+  }
+
+  // ------------------------------------------------------------ Paper
+  function paper(state, nid, text, ctx) {
+    ctx = ctx || {};
+    var n = byId(state.narratives)[nid];
+    var out = header(state, (n ? link(H(state, nid), esc(nid)) : esc(nid)) + " / paper");
+    if (!n) return out + '<p class="empty">No narrative ' + esc(nid) + ".</p>";
+    var ch = n.paper_check;
+    out += '<div class="title"><h1>Paper · ' + esc(n.title) + "</h1><p>" + badge(n.paper) + " · narrative " + badge(n.stage) + "</p></div>";
+    if (ch) {
+      var probs = (ch.missing_refs || []).length + (ch.numbers || []).length + (ch.lint || []).length;
+      out += section("Checks", "<p>" + (probs ? badge(probs + " problems", "bad") : badge("checks pass", "supported")) + " · review " + (ch.review_passed ? badge("passed", "supported") : badge("not passed", "warn")) +
+        " · external evidence " + esc(Math.round(100 * ((ch.attribution || {}).external_share || 0))) + "%</p><ul>" +
+        [].concat((ch.missing_refs || []).map(function (x) { return "unresolved " + x; }), ch.numbers || [], ch.lint || []).slice(0, 20).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>",
+        "checked " + when(ch.checked));
+    } else {
+      out += '<p class="sub">Not checked yet: <code>lab.py paper check ' + esc(nid) + "</code>.</p>";
+    }
+    if (ctx.live && n.stage === "standing" && n.paper !== "final") out += "<p>" + btn("Approve the paper", ["paper", "approve", nid], { confirm: "Approve " + nid + "'s paper? This completes the narrative.", primary: true }) + "</p>";
+    out += text ? '<article class="paper"><pre>' + esc(text) + "</pre></article>" : '<p class="sub">No build yet.</p>';
+    return out;
+  }
+
+  function archive(state) {
+    var by = byId(state.narratives), ex = byId(state.experiments);
+    var out = header(state, "Archive") + '<div class="title"><h1>Archive</h1><p>Done and dropped work, one line each.</p></div>';
+    out += section("Narratives", '<ul class="rows">' + (state.closed_narratives || []).map(function (i) {
+      var n = by[i]; return "<li>" + link(H(state, i), esc(i)) + " " + badge(n.state) + " " + esc(n.title) + ' <span class="sub">' + esc(words(n.one_line || n.thesis, 16)) + "</span></li>"; }).join("") + "</ul>");
+    var arc = state.archive || [];
+    out += section("Experiments (" + arc.length + ")", '<ul class="rows">' + arc.slice(0, 100).map(function (i) {
+      var e = ex[i]; return "<li>" + link(H(state, i), esc(i)) + " " + badge(e.verdict || e.state, e.verdict === "GO" ? "supported" : e.verdict === "NO-GO" ? "refuted" : e.state) + " " + esc(e.title) + ' <span class="sub">' + esc(words(e.latest, 14)) + "</span></li>"; }).join("") + "</ul>");
+    return out;
+  }
+
+  var api = { lab: lab, home: home, narrative: narrative, experiment: experiment, inbox: inbox, map: map, knowledge: knowledge,
+              timeline: timeline, operations: operations, paper: paper, archive: archive, esc: esc, CAPS: CAPS, when: when, needs: needs, runFile: runFile, usage: usage };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LabViews = api;
+})(this);
+
+/* research-lab v2 app: routing, data, actions. Live mode talks to `lab serve`; snapshot mode reads window.LAB_SNAPSHOT. */
+(function () {
+  "use strict";
+  var V = window.LabViews, el = document.getElementById("app"), snap = window.LAB_SNAPSHOT || null;
+  var token = "", cache = {}, current = "", shown = "", turn = 0, version = "", landing = false;
+
+  var m = location.hash.match(/token=([\w-]+)/);
+  if (m) { token = m[1]; try { sessionStorage.setItem("labToken", token); } catch (e) {} history.replaceState(null, "", "#/"); landing = true; }
+  else { try { token = sessionStorage.getItem("labToken") || ""; } catch (e) {} }
+  var live = !snap && !!token;
+
+  function api(path, params) {
+    var q = Object.keys(params || {}).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(path + (q ? "?" + q : ""), { headers: { "X-Lab-Token": token } }).then(function (r) {
+      if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || r.statusText); });
+      var ct = r.headers.get("Content-Type") || "";
+      return ct.indexOf("json") >= 0 ? r.json() : r.text();
+    });
+  }
+  function homeState(hid) {
+    if (snap) return Promise.resolve(snap.state);
+    if (cache[hid]) return Promise.resolve(cache[hid]);
+    return api("/api/state", { home: hid }).then(function (s) {
+      if (version && s.version !== version) location.reload();  // the kit was upgraded under this page
+      version = s.version; cache[hid] = s; return s; });
+  }
+  function labState() {
+    if (snap) return Promise.resolve(snap.state.lab || { homes: [{ id: snap.state.home.id, title: snap.state.home.title, objective: snap.state.home.objective, preset: snap.state.home.preset, narratives: {}, signals: snap.state.signal_counts }] });
+    return api("/api/lab");
+  }
+  function expDetail(hid, eid) {
+    if (snap) return Promise.resolve((snap.exp || {})[eid] || { card: { id: eid, title: "Not in this snapshot" }, page: { questions: [] } });
+    return api("/api/exp", { home: hid, id: eid });
+  }
+
+  // live: a refresh of the view already open, which keeps the reader's place. Otherwise it is a new page.
+  function route(refresh) {
+    refresh = refresh === true;
+    var mine = ++turn;  // a slow answer for a page the reader has left is dropped
+    function render(html) {
+      if (mine !== turn) return;
+      draw(html, refresh);
+    }
+    var h = location.hash.replace(/^#\/?/, "");
+    var qs = {}, qi = h.indexOf("?");
+    if (qi >= 0) { h.slice(qi + 1).split("&").forEach(function (p) { var kv = p.split("="); qs[kv[0]] = decodeURIComponent(kv[1] || ""); }); h = h.slice(0, qi); }
+    var parts = h.split("/").filter(Boolean);
+    if (snap && snap.state.home && !parts.length) parts = [snap.state.home.id];
+    current = location.hash;
+    var ctx = { live: live };
+    if (!parts.length) return labState().then(function (s) {
+      if (landing && (s.homes || []).length === 1) { landing = false; location.replace("#/" + s.homes[0].id); return; }  // one home: open it
+      landing = false; render(V.lab(s)); }).catch(fail);
+    function fail(e) { if (!refresh) render('<p class="error">' + V.esc(e.message) + "</p>"); }
+    var hid = parts[0], a = parts[1] || "", b = parts[2] || "";
+    return homeState(hid).then(function (s) {
+      if (mine === turn) document.title = (V.needs(s) ? "(" + V.needs(s) + ") " : "") + s.home.title;
+      if (!a) return render(V.home(s, ctx));
+      if (a === "inbox") return render(V.inbox(s, ctx, qs));
+      if (a === "map") return render(V.map(s, b));
+      if (a === "knowledge") return render(V.knowledge(s, qs.q));
+      if (a === "timeline") return render(V.timeline(s, b));
+      if (a === "usage") return render(V.usage(s, ctx));
+      if (a === "ops") return render(V.operations(s, ctx));
+      if (a === "archive") return render(V.archive(s));
+      if (/^E\d+$/i.test(a) && b === "run") {
+        var x = (s.experiments || []).filter(function (e) { return e.id === a.toUpperCase(); })[0];
+        return (x && x.run_ask ? api("/api/file", { home: hid, path: x.run_ask.file }) : Promise.resolve("")).then(function (t) { render(V.runFile(s, a.toUpperCase(), t)); });
+      }
+      if (/^E\d+/i.test(a)) return expDetail(hid, a.toUpperCase()).then(function (d) { render(V.experiment(s, d, ctx)); });
+      if (/^N\d+$/i.test(a) && b === "paper") {
+        var n = (s.narratives || []).filter(function (x) { return x.id === a.toUpperCase(); })[0];
+        var getText = snap ? Promise.resolve(snap.state.paper_text || "") :
+          (n && n.dir ? api("/api/file", { home: hid, path: "narratives/" + n.dir + "/paper/build/PAPER.md" }).catch(function () { return ""; }) : Promise.resolve(""));
+        return getText.then(function (t) { render(V.paper(s, a.toUpperCase(), t, ctx)); });
+      }
+      if (/^N\d+/i.test(a)) return render(V.narrative(s, a.toUpperCase().split(".")[0], ctx));
+      render(V.home(s, ctx));
+    }).catch(fail);
+  }
+
+  function label(d) { var s = d.querySelector("summary"); return s ? s.textContent.replace(/\d+/g, "#") : ""; }
+  function draw(html, refresh) {
+    if (refresh && html === shown) return;
+    var inSearch = document.activeElement && document.activeElement.id === "search";
+    var y = window.scrollY, open = {}, hits = refresh && document.querySelector(".hits");
+    if (refresh) document.querySelectorAll("#app details").forEach(function (d) { open[label(d)] = d.open; });
+    el.innerHTML = html; shown = html;
+    var s = document.getElementById("search");
+    if (s) s.addEventListener("keydown", function (ev) { if (ev.key === "Enter") search(s.value); });
+    if (refresh) document.querySelectorAll("#app details").forEach(function (d) { var k = label(d); if (k in open) d.open = open[k]; });
+    if (hits) el.insertBefore(hits, el.children[2] || null);
+    if (inSearch && s) s.focus();
+    window.scrollTo(0, refresh ? y : 0);
+  }
+  function typing() { var a = document.activeElement; return !!a && /INPUT|TEXTAREA/.test(a.tagName) && !!a.value; }
+
+  function search(q) {
+    var hid = (location.hash.replace(/^#\/?/, "").split("/")[0]) || "";
+    if (!q) return;
+    if (snap) {
+      var s = snap.state, ql = q.toLowerCase(), hits = [];
+      (s.experiments || []).forEach(function (e) { if ((e.id + " " + e.title + " " + e.one_line).toLowerCase().indexOf(ql) >= 0) hits.push({ id: e.id, kind: "experiment", text: e.title }); });
+      (s.narratives || []).forEach(function (n) { n.claims.forEach(function (c) { if (c.statement.toLowerCase().indexOf(ql) >= 0) hits.push({ id: n.id, kind: "claim", text: c.ref + " " + c.statement }); }); });
+      return showHits(hid, hits);
+    }
+    api("/api/search", { home: hid, q: q }).then(function (hits) { showHits(hid, hits); });
+  }
+  function showHits(hid, hits) {
+    var box = document.createElement("div");
+    box.className = "hits";
+    box.innerHTML = "<h2>Search</h2>" + (hits.length ? "<ul>" + hits.slice(0, 30).map(function (r) {
+      var target = r.id.split(/[.:]/)[0];
+      return '<li><a href="#/' + V.esc(r.home || hid) + "/" + V.esc(target) + '"><b>' + V.esc(r.id) + "</b></a> " + V.esc(r.kind) + " · " + V.esc(r.text.slice(0, 100)) + "</li>";
+    }).join("") + "</ul>" : "<p>Nothing found.</p>");
+    var old = document.querySelector(".hits"); if (old) old.remove();
+    el.insertBefore(box, el.children[2] || null);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button.act");
+    if (!b || !live) return;
+    var args = JSON.parse(b.getAttribute("data-args"));
+    if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+    if (b.dataset.prompt) {
+      var v = prompt(b.dataset.prompt);
+      if (v === null || (b.dataset.need && !v.trim())) return;
+      if (args[0] === "hunch" && args[1] === "adopt") { if (!v) return; args = args.concat(["--title", v]); }
+      else if (args[0] === "hunch" && args[1] === "add") { if (!v) return; args = args.concat([v]); }
+      else if (args[0] === "signal" || (args[0] === "hunch" && args[1] === "reject")) args = args.concat(args[0] === "signal" ? [v || "dismissed from the dashboard"] : ["--why", v]);
+      else if (v) args = args.concat([v]);
+    }
+    var hid = location.hash.replace(/^#\/?/, "").split("/")[0];
+    b.disabled = true;
+    fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Lab-Token": token },
+      body: JSON.stringify({ args: args, home: hid }) }).then(function (r) { return r.json(); }).then(function (j) {
+        toast(j.output || j.error || "done", j.code ? "bad" : "ok");
+        cache = {}; shown = ""; route(true);
+      }).catch(function (e) { toast(e.message, "bad"); b.disabled = false; });
+  });
+
+  function toast(text, kind) {
+    var t = document.createElement("div");
+    t.className = "toast " + kind; t.textContent = text.trim().slice(0, 400);
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6000);
+  }
+
+  // a small card for marks that carry data-tip: the value, what it is, when
+  var tip = null;
+  function showTip(ev) {
+    var m = ev.target.closest && ev.target.closest("[data-tip]");
+    if (!m) { if (tip) { tip.remove(); tip = null; } return; }
+    if (!tip) { tip = document.createElement("div"); tip.className = "tip"; document.body.appendChild(tip); }
+    tip.textContent = "";
+    JSON.parse(m.getAttribute("data-tip")).forEach(function (line, i) { var d = document.createElement(i ? "div" : "b"); d.textContent = line; tip.appendChild(d); });
+    var r = m.getBoundingClientRect(), x = ev.clientX || r.left + r.width / 2;
+    tip.style.left = Math.max(8, Math.min(x - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 8)) + "px";
+    tip.style.top = (r.top - tip.offsetHeight - 8 > 0 ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + "px";
+  }
+  ["pointermove", "focusin", "focusout", "scroll"].forEach(function (t) { document.addEventListener(t, t === "focusout" || t === "scroll" ? function () { if (tip) { tip.remove(); tip = null; } } : showTip, { passive: true }); });
+
+  var g = false;
+  document.addEventListener("keydown", function (ev) {
+    if (/INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+    var hid = location.hash.replace(/^#\/?/, "").split("/")[0];
+    if (ev.key === "/") { var s = document.getElementById("search"); if (s) { ev.preventDefault(); s.focus(); } return; }
+    if (g) {
+      g = false;
+      var to = { h: "", i: "inbox", m: "map", k: "knowledge", t: "timeline", u: "usage", o: "ops" }[ev.key];
+      if (to !== undefined && hid) location.hash = "#/" + hid + (to ? "/" + to : "");
+      return;
+    }
+    if (ev.key === "g") g = true;
+  });
+
+  window.addEventListener("hashchange", function () { route(); });
+  if (live && window.EventSource) {
+    var es = new EventSource("/api/stream?token=" + encodeURIComponent(token));
+    var pending = null, down = null;
+    var refresh = function () {
+      clearTimeout(pending);
+      pending = setTimeout(function () {
+        if (typing()) return refresh();  // wait until the reader has finished with the search box
+        cache = {}; if (location.hash === current) route(true);
+      }, 800);
+    };
+    es.addEventListener("change", refresh);
+    es.onopen = function () { if (down) { down.remove(); down = null; refresh(); } };
+    es.onerror = function () {  // the browser retries by itself, unless the server refused the token
+      if (down) return;
+      down = document.createElement("div"); down.className = "offline";
+      down.textContent = "The dashboard's server isn't answering, so this page may be out of date (last update " + V.when(new Date().toISOString()) + "). It reconnects by itself; if it doesn't, run `python3 lab/lab.py serve` and open the link it prints.";
+      document.body.insertBefore(down, document.body.firstChild);
+    };
+    setInterval(refresh, 60000);  // "5 min ago" and a late heartbeat change with the clock alone
+  }
+  if (!snap && !token) el.innerHTML = '<p class="error">Open the dashboard from the link <code>lab.py serve</code> printed (it carries the session token).</p>';
+  else route();
+})();
+
 </script>
-</body></html>
+</body>
+</html>

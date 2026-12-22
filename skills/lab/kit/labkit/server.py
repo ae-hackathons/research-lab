@@ -334,6 +334,8 @@ def trim_state(lab, state, view, narrative=None):
     s = json.loads(json.dumps(state, default=str))
     s = {k: v for k, v in s.items() if k in SNAPSHOT_KEYS}
     include_dirs = bool((lab.config.get("publish") or {}).get("include_directives"))
+    s["timeline"] = [m for m in s.get("timeline", [])  # its settings hold paths and cluster hosts: the lab's own
+                     if not str(m.get("text", "")).startswith("lab setting ")]
     if not include_dirs:
         s["home"]["directives"] = []
         s["timeline"] = [m for m in s.get("timeline", []) if m.get("kind") != "Directive"]
@@ -351,7 +353,8 @@ def trim_state(lab, state, view, narrative=None):
         d["batch"] = []
     s["signals"] = [_public_signal(g, include_dirs) for g in s.get("signals", [])]
     ops = s.get("operations") or {}
-    s["operations"] = {"agents": [{k: a.get(k) for k in ("name", "role", "target", "state")} for a in ops.get("agents", [])],
+    s["operations"] = {"agents": [{k: a.get(k) for k in ("name", "role", "target", "state", "host", "host_note")}
+                                  for a in ops.get("agents", [])],
                        "jobs": _public_jobs(ops.get("jobs")),
                        "leases": [{k: x.get(k) for k in ("target", "agent", "expires")} for x in ops.get("leases", [])],
                        **{k: v for k, v in ops.items() if k.startswith("gpu_hours") or k in ("budget", "spent")}}
