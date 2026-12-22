@@ -1091,15 +1091,34 @@ def c_lit(a, lab):
     lit = lab.literature_dir
     lit.mkdir(exist_ok=True)
     if a.action == "add":
+        if not a.title:
+            die("lit add needs --title")
+        homes = a.homes or [lab.home(a.home).id]  # its narratives are this home's: every home has an N01
+        for h in homes:
+            lab.home(h)
         n = max([int(p.stem[1:]) for p in lit.glob("L*.json")], default=0) + 1
         e = {"id": f"L{n:03d}", "title": clean(a.title), "url": a.url or "", "year": a.year or "", "relation": clean(a.relation or ""),
-             "homes": a.homes or [], "narratives": [x.upper() for x in a.narratives or []], "time": iso()}
+             "homes": homes, "narratives": [x.upper() for x in a.narratives or []], "time": iso()}
         write_json(lit / f"{e['id']}.json", e)
         say(f"{e['id']} filed")
+    elif a.action == "set":
+        p = lit / f"{(a.id or '').upper()}.json"
+        e = read_json(p, None) if a.id and p.exists() else die(f"no literature entry {a.id}")
+        if not (a.homes or a.narratives):
+            die("lit set L007 --homes phase [--narratives N01 N03]")
+        for h in a.homes or []:
+            lab.home(h)
+        if a.homes:
+            e["homes"] = a.homes
+        if a.narratives:
+            e["narratives"] = [x.upper() for x in a.narratives]
+        e["updated"] = iso()
+        write_json(p, e)
+        say(f"{e['id']}: homes {', '.join(e['homes']) or '-'}; narratives {', '.join(e['narratives']) or '-'}")
     else:
         for p in sorted(lit.glob("L*.json")):
             e = read_json(p, {})
-            say(f"{e['id']}  {e.get('year', ''):<5} {e['title'][:80]}")
+            say(f"{e['id']}  {e.get('year', ''):<5} {','.join(e.get('homes') or []) or '?':<12} {e['title'][:70]}")
     return 0
 
 
@@ -1704,12 +1723,15 @@ def c_publish(a, lab):
 
 def c_upgrade(a, lab):
     """Refresh a lab's pinned kit (lab/kit) from the kit running this command."""
+    from .hosts import _older
     from .model import KIT
     dest = lab.root / "kit"
-    if dest.resolve() == KIT.resolve():
-        die("this is the lab's own kit; run upgrade with the newer kit's lab.py: python3 <new kit>/lab.py upgrade")
+    same = dest.resolve() == KIT.resolve()  # the lab's kit is this kit (a link to the installed one): bring only the lab up to it
     old = read_json(lab.config_path, {}).get("version", "?")
-    for sub in ("labkit", "templates", "ui"):
+    if same and not _older(old, VERSION):
+        die("this is the lab's own kit, and the lab is already at its version; to upgrade, run the newer kit's lab.py: "
+            "python3 <new kit>/lab.py upgrade")
+    for sub in ("labkit", "templates", "ui") if not same else ():
         if (KIT / sub).exists():  # swapped in whole: agents may be running lab commands right now
             new, gone = dest / f".{sub}.new", dest / f".{sub}.old"
             shutil.rmtree(new, ignore_errors=True)
@@ -1719,11 +1741,13 @@ def c_upgrade(a, lab):
                 (dest / sub).rename(gone)
             new.rename(dest / sub)
             shutil.rmtree(gone, ignore_errors=True)
-    if (KIT / "PROTOCOL.md").exists():
-        shutil.copy(KIT / "PROTOCOL.md", lab.root / "PROTOCOL.md")
+    proto = lab.root / "PROTOCOL.md"
+    if (KIT / "PROTOCOL.md").exists() and not (proto.exists() and os.path.samefile(KIT / "PROTOCOL.md", proto)):
+        shutil.copy(KIT / "PROTOCOL.md", proto)  # not when the lab's protocol is a link to the kit's
     from .model import copy_role_guides
-    copy_role_guides(dest)
-    write_text(lab.root / "lab.py", LAUNCHER)
+    if not same:
+        copy_role_guides(dest)
+        write_text(lab.root / "lab.py", LAUNCHER)
     from .model import GITIGNORE, OLD_GITIGNORES
     gi = lab.root / ".gitignore"
     if gi.exists() and gi.read_text() in OLD_GITIGNORES:
@@ -1768,7 +1792,7 @@ def c_upgrade(a, lab):
         say("lab.json: added " + ", ".join(added))
     cfg["version"] = VERSION
     lab.save_config(cfg)
-    say(f"kit upgraded in {dest}: {old} → {VERSION}")
+    say(f"lab brought up to its kit ({dest} is the kit itself): {old} → {VERSION}" if same else f"kit upgraded in {dest}: {old} → {VERSION}")
     for what, path in (("heartbeat (`lab.py run`)", lab.state / "run.json"), ("dashboard (`lab.py serve`)", lab.state / "serve.json")):
         pid = (read_json(path, {}) or {}).get("pid")
         from .ops import _alive
@@ -2127,8 +2151,9 @@ def build_parser():
     s.add_argument("--blocking", action="store_true")
     s.add_argument("--all", action="store_true")
 
-    s = cmd("lit", c_lit, "the scout's literature entries: lit add --title ... | lit list")
-    s.add_argument("action", choices=["add", "list"])
+    s = cmd("lit", c_lit, "the scout's literature entries: lit add --title ... | lit list | lit set L007 --homes phase")
+    s.add_argument("action", choices=["add", "list", "set"])
+    s.add_argument("id", nargs="?")
     s.add_argument("--title")
     s.add_argument("--url")
     s.add_argument("--year")

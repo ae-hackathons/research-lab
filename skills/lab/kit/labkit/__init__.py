@@ -4,5 +4,5 @@ Standard library only, Python 3.9+. The command-line entry point is `lab.py`, wh
 in its own folder (lab/lab.py) so every lab pins the version that wrote its records.
 """
 
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 SCHEMA = 2

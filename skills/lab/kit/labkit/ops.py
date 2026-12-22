@@ -41,6 +41,12 @@ FIRST_TASK = {
                "release held jobs within caps, and keep the brief current.",
     "writer": "Be the writer for {target}: build the outline or draft from the ledger (`lab.py paper outline {target}`), cite "
               "facts, never type numbers, and run `lab.py paper check {target}` until it passes.",
+    "across": "Be the scout for home {home}, looking across the lab's homes. Read what the other homes found (their "
+              "KNOWLEDGE.md under lab/homes/<home>/, and `lab.py --home <home> status`) next to this home's open narratives. "
+              "File a hunch here (`lab.py hunch add \"...\" --narrative N01`) for each connection that would change what this "
+              "home does next: a mechanism they share, a result or method one home can lend the other, a contradiction. Name "
+              "the other home's result each one rests on, check novelty first (`lab.py lit add` for what you find), and file "
+              "at most three, none restating finished work.",
     "links": "Judge the proposed links in home {home}: `lab.py links list` shows each, with the words its two results share "
              "and the test it implies. For each, read both results (`lab.py page E031`, `lab.py show E031`), then confirm it "
              "(`lab.py connect X07 --confirm \"why it holds\"`, adding `--test \"...\"` for a sharper test or `--type ...` to "
@@ -122,7 +128,7 @@ def resolve_target(lab, role, target, home_id=None):
     return home, t, f"{role}-{t}" if role not in ("director", "decider") else f"{role}-{home.id}"
 
 
-def build_prompt(lab, home, role, target, extra="", *, command=None, guidance=None):
+def build_prompt(lab, home, role, target, extra="", *, command=None, guidance=None, task=None):
     dirs = active_directives(home)
     obj = home.json.get("objective") or {}
     launcher = lab.root / "lab.py"
@@ -159,7 +165,7 @@ def build_prompt(lab, home, role, target, extra="", *, command=None, guidance=No
         f"When something is the researcher's call, mail director-{home.id} the options and what you recommend: the director "
         "writes the decision. Don't wait in the chat; there is no one there.",
     ])
-    key = "links" if role in ("critic", "scout") and target == home.id else role
+    key = task or ("links" if role in ("critic", "scout") and target == home.id else role)
     task = (FIRST_TASK.get(key, "Work on {target}.").format(home=home.id, target=target) + (" " + extra if extra else ""))
     return sys_prompt, task
 
@@ -215,7 +221,8 @@ def codex_argv(lab, cfg, text, model=None):
     return argv + [text]
 
 
-def spawn(lab, role, target, home=None, prompt="", dry_run=False, model=None, over_cap=False, why="", host=None, host_note=""):
+def spawn(lab, role, target, home=None, prompt="", dry_run=False, model=None, over_cap=False, why="", host=None, host_note="",
+          task_key=None):
     from .hosts import HOSTS, pick, work_host
     from .model import caller
     from .spend import agent_cap_reasons, attribute
@@ -265,12 +272,12 @@ def spawn(lab, role, target, home=None, prompt="", dry_run=False, model=None, ov
     project = lab.root.parent if lab.root.name == "lab" else lab.root
     if host == "codex":
         launcher = lab.root / "lab.py"
-        sys_prompt, task = build_prompt(lab, h, role, t, extra, command=f"python3 {launcher}",
+        sys_prompt, task = build_prompt(lab, h, role, t, extra, task=task_key, command=f"python3 {launcher}",
                                         guidance=codex_guidance(lab, launcher))
         cmd = codex_argv(lab, cfg, f"{sys_prompt}\n\n{task}\n\n(lab session {sid})", model=model)
         cwd = lab.root
     else:
-        sys_prompt, task = build_prompt(lab, h, role, t, extra)
+        sys_prompt, task = build_prompt(lab, h, role, t, extra, task=task_key)
         claude = cfg.get("claude") or "claude"
         cmd = [claude, "-p", task, "--session-id", sid, "-n", name, "--append-system-prompt", sys_prompt,
                "--permission-mode", cfg.get("permission_mode") or "acceptEdits", "--output-format", "stream-json", "--verbose"]

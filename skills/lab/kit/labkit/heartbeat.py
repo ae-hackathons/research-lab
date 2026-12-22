@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import datetime as dt
 import fcntl
+import itertools
 import os
 import signal
 import time
@@ -52,6 +53,7 @@ RUN_DEFAULTS = {
     "critics": True,                # start critics for open reviews
     "links": True,                  # propose links between narratives' results, and start an agent to judge them
     "link_role": "critic",          # who judges proposed links: critic or scout
+    "across_hours": 0,              # every this many hours, each home's scout looks for links with the other homes (0: off)
     "director_min_gap_minutes": 30,  # a director woken by something new waits this long after its last session
     "runner_gap_minutes": 20,       # a runner isn't restarted sooner unless its experiment changed
     "max_stalls": 2,                # runner sessions in a row that moved nothing before it stops being restarted
@@ -315,6 +317,22 @@ def plan_links(home, hb, agents, cfg):
     return (role, home.id, name, f"{len(ids)} proposed link{'s' if len(ids) != 1 else ''} to confirm or reject: {', '.join(ids[:6])}", fp)
 
 
+def plan_across(lab, home, hb, agents, cfg):
+    """Why the home's scout should look across the lab's homes now, or None: every `across_hours`, when there are others."""
+    every = float(cfg.get("across_hours") or 0)
+    if not every or cfg["link_role"] == "scout" or len(lab.home_ids()) < 2:
+        return None  # a scout that judges links has the name this one would take
+    last = _latest(agents, f"scout-{home.id}")
+    if _live(last):
+        return None
+    ended = (last or {}).get("ended") or (hb.get("across") or {}).get("started")
+    if not ended:
+        return "its first look across homes"
+    if (_minutes_since(ended) or 0) >= every * 60:
+        return f"its {every:g}-hour look across homes"
+    return None
+
+
 def workable_narratives(home, state, exps):
     """The narratives whose experiments get runners: the active ones, and seeds that can become active. A seed turns active
     when its first experiment registers, so someone has to design that experiment while it is still a seed."""
@@ -375,6 +393,9 @@ def plan_work(lab, home, state, hb, agents, jobs, reviews, cfg, home_sum):
     workable = workable_narratives(home, state, exps)
     for e in exps:
         if not e.get("pool") and e.get("narrative") not in workable:
+            ended = (narr.get(e.get("narrative")) or {}).get("state")
+            if ended in ("complete", "dropped", "merged"):  # work left behind under a finished line: say so, or it waits unseen
+                skipped.append(f"runner-{e['id']}: its narrative {e.get('narrative')} is {ended}; move it to an open one or drop it")
             continue
         eid, name = e["id"], f"runner-{e['id']}"
         if name in live_names:
@@ -526,6 +547,9 @@ def beat(lab, dry_run=False):
     plans = []
     for hid, state in states.items():
         home = lab.home(hid)
+        if home.settings.get("hold"):
+            rep["paused"].append(f"{hid}: on hold, no agent starts for it (lab.py home set {hid} --key hold --value false)")
+            continue
         hb = homes_hb.setdefault(hid, {})
         home_sum = summarize(lab, hid, days=1, agents=agents, jobs=jobs)
         over = lab_over + [r for r in agent_cap_reasons(lab, home, lab_sum=lab_sum, home_sum=home_sum) if r not in lab_over]
@@ -546,6 +570,9 @@ def beat(lab, dry_run=False):
                 why = plan_director(home, state, hb, agents, cfg)
                 if why:
                     plans.append((home, "director", hid, f"director-{hid}", why, None, None))
+            why = plan_across(lab, home, hb, agents, cfg)
+            if why:
+                plans.append((home, "scout", hid, f"scout-{hid}", why, None, "across"))
             lp = plan_links(home, hb, agents, cfg)
             if lp and lp[0] == "skip":
                 rep["skipped"].append(lp[1])
@@ -566,6 +593,11 @@ def beat(lab, dry_run=False):
 
     if lim["hold"] and not codex_takes_over:
         plans = []
+    # homes take turns: each home's first agent before any home's second, so one busy home can't take every slot
+    by_home = {}
+    for p in plans:
+        by_home.setdefault(p[0].id, []).append(p)
+    plans = [p for turn in itertools.zip_longest(*by_home.values()) for p in turn if p is not None]
 
     # start them, within the lab's and each home's limits, each on a host that can take it
     ag_cfg = lab.config.get("agents") or {}
@@ -605,7 +637,18 @@ def beat(lab, dry_run=False):
                 rep["paused"].append(f"agents can't reach {who} ({down}); trying one agent each beat until they can")
     elif gone:
         rep["paused"].append("; ".join(f"{h} is down ({x['why'][:80]}): its agents start on {', '.join(usable)}" for h, x in gone.items()))
+    # a fair share: while another home waits below its share, no home takes more than max_live / (homes that want slots)
+    live_home = {}
+    for a in live:
+        live_home[a.get("home")] = live_home.get(a.get("home"), 0) + 1
+    wanting = {p[0].id for p in plans}
+    share = max(1, max_live // max(1, len(wanting | {h for h in live_home if h})))
     for home, role, target, name, why, fp, key in plans:
+        short = sorted(h for h in wanting if h != home.id and live_home.get(h, 0) < share)
+        if live_home.get(home.id, 0) >= share and short:
+            rep["skipped"].append(f"{name}: home {home.id} has its share of the slots ({live_home[home.id]} of {max_live}) "
+                                  f"while {', '.join(short)} waits")
+            continue
         if len(live) + started >= max_live:
             rep["skipped"].append(f"{name}: {len(live) + started} agents live (max_live {max_live})")
             continue
@@ -634,10 +677,11 @@ def beat(lab, dry_run=False):
                                    "dry_run": True})
             started += 1
             live_by_host[host] = live_by_host.get(host, 0) + 1
+            live_home[home.id] = live_home.get(home.id, 0) + 1
             continue
         try:
             rec = ops.spawn(lab, role, target, home=home.id, prompt=prompt, why=f"by the heartbeat: {why}", host=host,
-                            host_note=host_note)
+                            host_note=host_note, task_key="across" if key == "across" else None)
         except LabError as e:
             rep["skipped"].append(f"{name}: {e}")
             continue
@@ -653,6 +697,8 @@ def beat(lab, dry_run=False):
             old = hb.get("decider", {})
             hb["decider"] = dict(old, idle_at=iso(), session="", judged=True) if key else \
                 dict(old, session=rec["session_id"], fp=fp, judged=False, decisions=states[home.id]["decider"]["due"]["decisions"])
+        elif key == "across":
+            hb["across"] = {"session": rec["session_id"], "started": iso()}
         elif target == home.id and role in ("critic", "scout"):
             hb["links"] = dict(hb.get("links", {}), session=rec["session_id"], fp=fp, judged=False)
         elif role == "critic":
@@ -661,6 +707,7 @@ def beat(lab, dry_run=False):
         rep["spawned"].append({"name": name, "role": role, "home": home.id, "target": target, "why": why, "host": host,
                                "session": rec["session_id"][:8]})
         started += 1
+        live_home[home.id] = live_home.get(home.id, 0) + 1
 
     if not dry_run:
         st["last"], st["last_beat"] = rep, rep["t"]

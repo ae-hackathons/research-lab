@@ -143,10 +143,13 @@ def generate(home, statuses=None):
             propose(f"Validate the instrument once for everyone: {len(lessons)} lessons point at "
                     f"{', '.join(sorted(common)[:3])}.", "lesson", [k["id"] for k in lessons], "", [], "instrument")
     # literature: the scout's finds that bear on open claims
+    from .model import lit_in_home
     lit = home.lab.literature_dir
     if lit.exists():
         for p in sorted(lit.glob("L*.json")):
             e = read_json(p, {})
+            if not lit_in_home(e, home):
+                continue  # another home's N01 is not this home's N01
             refs = [r for r in e.get("bears_on", []) if r.startswith("N")]
             if refs and e.get("verdict") in ("novel", "partly") and not _already(hs, parent=e.get("id")):
                 propose(f"From the literature ({e.get('title', '')}): {e.get('differs') or 'transfer or replicate it'}",

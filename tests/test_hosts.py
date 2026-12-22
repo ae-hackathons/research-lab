@@ -461,6 +461,35 @@ class TestQuietAndBudget(Lab):
         cfg = json.loads(p.read_text())
         self.assertEqual((cfg["run"]["hours"], cfg["run"]["agents"], cfg["agents"]["host"]), (0, 0, "claude"))
 
+    def test_upgrade_a_lab_whose_kit_is_this_kit(self):
+        import shutil
+        from labkit import VERSION
+        from labkit.model import KIT
+        t = self.t
+        kit = t.lab_dir / "kit"
+        if kit.is_symlink() or kit.is_file():
+            kit.unlink()
+        elif kit.exists():
+            shutil.rmtree(kit)
+        kit.symlink_to(KIT)  # as an installed lab's kit links to the skill's
+        proto = t.lab_dir / "PROTOCOL.md"
+        if proto.exists() or proto.is_symlink():
+            proto.unlink()
+        proto.symlink_to(KIT / "PROTOCOL.md")  # and its protocol to the kit's
+        before = sorted(x.name for x in KIT.iterdir())
+        p = t.lab_dir / "lab.json"
+        cfg = json.loads(p.read_text())
+        cfg["version"] = "2.4.1"
+        p.write_text(json.dumps(cfg))
+        code, out, err = t.run("upgrade", env={"LAB_AGENT": "maintainer"})
+        self.assertEqual(code, 0, err)
+        self.assertIn("lab brought up to its kit", out)
+        self.assertEqual(json.loads(p.read_text())["version"], VERSION)
+        self.assertEqual(sorted(x.name for x in KIT.iterdir()), before)  # nothing written into the kit itself
+        code, out, err = t.run("upgrade", env={"LAB_AGENT": "maintainer"})
+        self.assertNotEqual(code, 0)
+        self.assertIn("already at its version", out + err)
+
     def test_a_lab_not_yet_upgraded_keeps_its_run_settings(self):
         from labkit import limits
         from labkit.heartbeat import settings

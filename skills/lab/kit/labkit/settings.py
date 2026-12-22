@@ -99,6 +99,7 @@ ALL_TEMPLATES = ["ab", "ablation", "dose", "replication", "generalization", "sca
                  "observational", "qualitative", "literature", "analogy", "theory", "benchmark", "pilot"]
 
 _BASE = {
+    "hold": False,  # true: the heartbeat starts no agent for this home (the researcher is still shaping it); `lab spawn` still can
     "limits": {"active_narratives": 5, "running_per_narrative": 2, "hypotheses_per_experiment": 4, "amendments": 5,
                "exploration": {"max_running": 2, "budget_share": 0.15, "ttl_hours": 14 * 24},
                "inbox": 30, "hunches_per_narrative_per_day": 5, "live_runners": 8},

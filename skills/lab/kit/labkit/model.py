@@ -83,6 +83,14 @@ def role_guide(lab_root, role):
     return None
 
 
+def lit_in_home(entry, home):
+    """Whether a literature entry belongs to this home. Narrative ids repeat across homes (every home has an N01), so an
+    entry's `narratives` mean something only with its `homes`. An entry without homes (filed before 2.5.1) counts only
+    in a lab with a single home; set its homes with `lab.py lit set L007 --homes phase`."""
+    homes = entry.get("homes") or []
+    return home.id in homes if homes else len(home.lab.home_ids()) == 1
+
+
 def copy_role_guides(kit_dest):
     out = Path(kit_dest) / "roles"
     out.mkdir(parents=True, exist_ok=True)

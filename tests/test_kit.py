@@ -727,6 +727,112 @@ class TestSpendAndHeartbeat(Base):
         sig = [s for s in compile_home(t.home, write=False)["signals"] if s["detector"] == "budget-burn"]
         self.assertTrue(sig and "tokens used today" in sig[0]["title"])
 
+    def test_literature_stays_in_its_home(self):
+        from labkit.model import Lab
+        from labkit.paper import _related_work
+        t = self.t
+        nid = t.narrative()
+        t.ok("lit", "add", "--title", "Legacy entry", "--narratives", nid)
+        self.assertEqual(json.loads((t.lab_dir / "literature" / "L001.json").read_text())["homes"], ["h"])  # filed in h
+        t.ok("home", "new", "h2", "--preset", "program", "--title", "Second")
+        t.ok("--home", "h2", "narr", "new", "other", "--title", "Another line?", "--thesis", "x", "--kill", "y")
+        t.ok("--home", "h2", "lit", "add", "--title", "Second home's paper", "--narratives", nid)
+        lab = Lab(t.lab_dir)
+        mine = lambda hid: [x.split(":")[0] for x in _related_work(lab.home(hid), {"id": nid})]
+        self.assertEqual(mine("h"), ["L001"])  # h2's N01 entry is not h's
+        self.assertEqual(mine("h2"), ["L002"])
+        p = t.lab_dir / "literature" / "L001.json"
+        e = json.loads(p.read_text())
+        e.pop("homes")  # as entries were before 2.5.1
+        p.write_text(json.dumps(e))
+        self.assertEqual(mine("h"), [])  # with two homes, an entry without homes is no one's
+        self.assertIn("?", t.ok("lit", "list"))
+        self.assertIn("homes h", t.ok("lit", "set", "L001", "--homes", "h"))
+        self.assertEqual(mine("h"), ["L001"])
+        t.fails("lit", "set", "L001", "--homes", "nowhere")
+
+    def test_a_busy_home_leaves_a_waiting_home_its_share(self):
+        from labkit.ops import _load_agents, stop_agent
+        t = self.t
+        nid = self.active()
+        for s in ("a", "b", "c"):
+            t.ok("new", s, "--title", "Does it hold?", "--narrative", nid)
+        self.config(run={"director": False})
+        os.environ["FAKE_SLEEP"] = "60"
+        try:
+            self.assertIn("runner-E002", t.ok("run", "--once", "--agents", "3"))  # alone, h may take every slot
+            t.ok("home", "new", "h2", "--preset", "program", "--title", "Second")
+            self.config(run={"director": True})
+            out = t.ok("run", "--once", "--agents", "4")
+            started = next(x for x in out.splitlines() if " started " in x)
+            self.assertIn("director-h2", started)
+            self.assertNotIn("runner-E00", started)  # h holds 3 of 4 while h2 waits: past its share of 2
+            self.assertIn("home h has its share of the slots", out)
+        finally:
+            for r in _load_agents(t.lab):
+                if r.get("state") in ("running", "idle"):
+                    stop_agent(t.lab, r["name"], why="test over")
+            os.environ["FAKE_SLEEP"] = "0"
+            self.wait_agents()
+
+    def test_work_left_under_a_finished_narrative_is_reported(self):
+        t = self.t
+        nid = self.active()
+        t.ok("new", "e", "--title", "Does it hold?", "--narrative", nid)
+        p = t.home.narr_dir(nid) / "narrative.json"
+        n = json.loads(p.read_text())
+        n["state"] = "complete"  # as `paper approve` leaves it
+        p.write_text(json.dumps(n))
+        self.config(run={"director": False})
+        out = self.beat()
+        self.assertNotIn("started", out)
+        self.assertIn(f"runner-E001: its narrative {nid} is complete", out)
+
+    def test_a_home_on_hold_gets_no_agents(self):
+        t = self.t
+        nid = self.active()
+        t.ok("new", "e", "--title", "Does it hold?", "--narrative", nid)
+        t.ok("hunch", "add", "Maybe the effect is the tokenizer.")
+        t.ok("home", "set", "h", "--key", "hold", "--value", "true")
+        out = t.ok("run", "--once")
+        self.assertIn("h: on hold", out)
+        self.assertNotIn("started", out)
+        self.assertIn("director-h", t.ok("spawn", "director", "h", "--dry-run"))  # by hand it still can
+        t.ok("home", "set", "h", "--key", "hold", "--value", "false")
+        self.assertIn("started director-h (its first tick)", self.beat())
+        self.wait_agents()
+
+    def test_homes_take_turns_for_the_slots(self):
+        t = self.t
+        nid = self.active()
+        t.ok("new", "e", "--title", "Does it hold?", "--narrative", nid)
+        t.ok("new", "e", "--title", "Does it hold twice?", "--narrative", nid)
+        t.ok("home", "new", "h2", "--preset", "program", "--title", "Second")
+        started = next(x for x in self.beat("--agents", "2").splitlines() if " started " in x)
+        self.assertIn("director-h (its first tick)", started)
+        self.assertIn("director-h2 (its first tick)", started)  # not h's runners first: one busy home can't take every slot
+        self.assertNotIn("runner-E00", started)
+
+    def test_scouts_look_across_homes_on_their_cadence(self):
+        from labkit.ops import build_prompt
+        t = self.t
+        self.active()
+        self.config(run={"runners": False, "director": False, "critics": False, "links": False, "across_hours": 4})
+        self.assertNotIn("scout-h", self.beat())  # one home: nothing to look across
+        t.ok("home", "new", "h2", "--preset", "program", "--title", "Second")
+        out = self.beat()
+        self.assertIn("scout-h (its first look across homes)", out)
+        self.assertIn("scout-h2 (its first look across homes)", out)
+        self.assertNotIn("scout-h", self.beat())  # not again within four hours
+        self.assertIn("scout-h (its 4-hour look across homes)", t.ok("run", "--once", now="2099-01-01T00:00:00Z"))
+        self.wait_agents()
+        _, task = build_prompt(t.lab, t.home, "scout", "h", task="across")
+        self.assertIn("looking across the lab's homes", task)
+        self.assertIn("Judge the proposed links", build_prompt(t.lab, t.home, "scout", "h")[1])  # a scout on a home still judges links
+        self.config(run={"across_hours": 0})
+        self.assertNotIn("scout-h", t.ok("run", "--once", now="2099-06-01T00:00:00Z"))
+        self.wait_agents()
+
     def test_director_wakes_on_something_new_and_on_its_cadence(self):
         t = self.t
         self.active()

@@ -103,12 +103,13 @@ def write_outline(home, nid):
 
 
 def _related_work(home, n):
+    from .model import lit_in_home
     lit_dir = home.lab.literature_dir
     out = []
     if lit_dir.exists():
         for p in sorted(lit_dir.glob("L*.json")):
             e = read_json(p, {})
-            if n["id"] in (e.get("narratives") or []) or home.id in (e.get("homes") or []):
+            if lit_in_home(e, home) and (n["id"] in (e.get("narratives") or []) or not e.get("narratives")):
                 out.append(f"{e.get('id')}: {e.get('title', '')} ({e.get('year', '')}). {e.get('relation', '')}".strip())
     return out
 
