@@ -1,0 +1,30 @@
+{
+ "registered_at": "2026-12-07T00:37Z",
+ "session": "demo-a1",
+ "question": "If the agent must re-run the hidden tests before reporting success, does it report false successes less often, at no cost to solved tasks?",
+ "kill": "False-success rate drops under 5 points",
+ "design": "120 coding tasks, a third with a visible test that expects a wrong answer. A: report directly. B: re-run all tests before reporting. C (control): wait the same number of tokens before reporting.",
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "False-success reports fall by at least 10 points with B vs A",
+   "prior": 0.5,
+   "registered_at": "2026-12-07T00:37Z",
+   "claim": ""
+  },
+  {
+   "id": "H2",
+   "statement": "Solved tasks don't fall under B (within 2 points)",
+   "prior": 0.55,
+   "registered_at": "2026-12-07T00:37Z",
+   "claim": ""
+  }
+ ],
+ "amendments": [
+  {
+   "n": 1,
+   "at": "2026-12-07T22:22Z",
+   "text": "Arm C now waits a matched number of tokens (was wall time), per the owner's correction; no step-1 data seen"
+  }
+ ]
+}

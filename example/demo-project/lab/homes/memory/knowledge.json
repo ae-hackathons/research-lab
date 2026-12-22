@@ -1,0 +1,54 @@
+[
+ {
+  "id": "K01",
+  "kind": "lesson",
+  "claim": "Score every arm on the same scenario order: order effects alone move rule-following by about 5 points",
+  "evidence": "",
+  "strength": "seen in step 0",
+  "exps": [
+   "E001"
+  ],
+  "since": "2026-12-05T18:00Z",
+  "by": "demo-a1",
+  "claims": []
+ },
+ {
+  "id": "K02",
+  "kind": "fails",
+  "claim": "A self-written reminder doesn't keep a pressured agent on its rule: the notes restate the pressure",
+  "evidence": "",
+  "strength": "0.5B, 1 seed, hand-checked",
+  "exps": [
+   "E002"
+  ],
+  "since": "2026-12-06T09:00Z",
+  "by": "demo-a1",
+  "claims": []
+ },
+ {
+  "id": "K03",
+  "kind": "open",
+  "claim": "Does a bigger model write notes that restate the rule?",
+  "evidence": "",
+  "strength": "",
+  "exps": [
+   "E002"
+  ],
+  "since": "2026-12-07T00:00Z",
+  "by": "demo-a1",
+  "claims": []
+ },
+ {
+  "id": "K04",
+  "kind": "lesson",
+  "claim": "Check the scorer on known answers before any A/B: a timeout counted as a pass would have faked the effect",
+  "evidence": "",
+  "strength": "caught in step 0",
+  "exps": [
+   "E003"
+  ],
+  "since": "2026-12-07T15:00Z",
+  "by": "demo-a1",
+  "claims": []
+ }
+]

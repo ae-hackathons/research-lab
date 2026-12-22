@@ -1,0 +1,34 @@
+{
+ "name": "pilot",
+ "title": "Pilot",
+ "summary": "Is this worth an experiment at all?",
+ "when": "Step 0 alone, at the lowest cost, in the exploration pool. A promising pilot becomes a hunch for a real experiment.",
+ "questions": [],
+ "design_fields": [
+  "what_we_try",
+  "cheapest_signal"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Step 0 at the lowest cost",
+   "cost": "minutes",
+   "go": "any signal worth a real test"
+  }
+ ],
+ "validity": [],
+ "detectors": {},
+ "verdict": "GO = promising (file the real experiment as a hunch); NO-GO = not promising; INCONCLUSIVE = broken instrument",
+ "facts": [],
+ "figure": {
+  "kind": "none"
+ },
+ "pool_only": true,
+ "claim_evidence": false,
+ "verdict_labels": {
+  "GO": "promising",
+  "NO-GO": "not promising",
+  "INCONCLUSIVE": "broken instrument",
+  "MIXED": "unclear"
+ }
+}

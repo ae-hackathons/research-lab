@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "id": "memory",
+ "title": "Agent memory lab (example)",
+ "preset": "program",
+ "objective": {
+  "mode": "answer",
+  "horizon": "continuous",
+  "deliverable": "paper",
+  "version": 1,
+  "hash": "",
+  "history": [
+   {
+    "version": 1,
+    "time": "2026-12-14T18:48:00Z",
+    "why": "migrated from v1 LAB.md",
+    "was": {}
+   }
+  ],
+  "goal": "Find cheap ways to keep a tool-using agent on its rules under pressure, and learn whether the same tricks also make it better at its job. Success is a method that a lab would adopt for performance alone.",
+  "bar": "Every idea must pass these tests before it becomes an experiment. The effect holds against a matched control (same length, same position), not only against nothing. It costs no task accuracy, or pays for itself in accuracy. It holds on a second model family."
+ },
+ "policy": {},
+ "limits": {},
+ "budget": {},
+ "detectors": {},
+ "migrated": {
+  "from": "v1",
+  "time": "2026-12-14T18:48:00Z"
+ }
+}

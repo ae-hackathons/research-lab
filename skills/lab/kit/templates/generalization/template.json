@@ -1,0 +1,62 @@
+{
+ "name": "generalization",
+ "title": "Generalization",
+ "summary": "Does the effect carry to another model family, task or domain?",
+ "when": "A supported result, tested where it hasn't been. The home's no-transfer detector counts failures.",
+ "questions": [
+  {
+   "id": "fair",
+   "ask": "Why is this target a fair test?",
+   "max_words": 30,
+   "required_at": "designed"
+  }
+ ],
+ "design_fields": [
+  "source_result",
+  "target",
+  "why_fair_test",
+  "primary_metric",
+  "scorer",
+  "interval_method"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Does the instrument work on the target?",
+   "cost": "minutes",
+   "go": "known contrast separates on the target"
+  },
+  {
+   "step": 1,
+   "question": "The effect on the target, one seed",
+   "cost": "under an hour",
+   "go": "same sign"
+  },
+  {
+   "step": 2,
+   "question": "The target, 3 seeds",
+   "cost": "a few GPU-hours",
+   "go": "the registered criterion holds"
+  }
+ ],
+ "validity": [
+  "instrument_works_on_target",
+  "not_floor_or_ceiling"
+ ],
+ "detectors": {
+  "no-transfer": {}
+ },
+ "verdict": "GO if the effect holds on the target at the claim's bar; NO-GO if it doesn't; MIXED if partly",
+ "facts": [
+  "source_effect",
+  "target_effect",
+  "n_seeds"
+ ],
+ "figure": {
+  "kind": "effect_by_target",
+  "facts": [
+   "source_effect",
+   "target_effect"
+  ]
+ }
+}

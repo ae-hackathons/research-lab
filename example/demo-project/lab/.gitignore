@@ -1,0 +1,19 @@
+# derived: `lab compile` rebuilds these
+state/lab.json
+state/*/compiled.json
+state/*/exp/
+state/*/search.json
+state/*/signals.json
+# local to this machine
+state/*/seen.json
+state/agents/
+state/agents.json
+state/jobs.json
+state/serve.json
+state/publish/
+homes/*/leases/
+__pycache__/
+*.lock
+.*.lock
+*.create.lock
+.v1/

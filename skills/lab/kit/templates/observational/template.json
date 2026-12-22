@@ -1,0 +1,43 @@
+{
+ "name": "observational",
+ "title": "Observational analysis",
+ "summary": "What do existing runs, logs or data already show?",
+ "when": "No intervention. Hypotheses before the analysis touches the full data; a held-out slice is better.",
+ "questions": [],
+ "design_fields": [
+  "data",
+  "analysis",
+  "held_out_slice",
+  "confounds"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "On an exploration slice",
+   "cost": "minutes",
+   "go": "the pattern is visible"
+  },
+  {
+   "step": 1,
+   "question": "On the held-out data, as registered",
+   "cost": "minutes",
+   "go": "the registered prediction holds"
+  }
+ ],
+ "validity": [
+  "hypotheses_before_full_data"
+ ],
+ "detectors": {},
+ "verdict": "GO or NO-GO on the registered prediction; evidence is weak for a causal claim unless the design isolates a cause",
+ "facts": [
+  "effect",
+  "n"
+ ],
+ "figure": {
+  "kind": "analysis",
+  "facts": [
+   "effect"
+  ]
+ },
+ "weak_only": true
+}

@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "version": "2.0.0",
+ "name": "demo-project",
+ "created": "2026-12-14T18:48:00Z",
+ "default_home": "memory",
+ "store": "~/lab-store/demo-project",
+ "migrated_from": "v1",
+ "migrated": "2026-12-14T18:48:00Z",
+ "agents": {
+  "host": "local",
+  "claude": "claude",
+  "permission_mode": "acceptEdits",
+  "model": "",
+  "max_live": 8,
+  "allowed_tools": ""
+ },
+ "compute": {
+  "clusters": {
+   "H200": {
+    "host": "example-cluster",
+    "cap": 8
+   }
+  },
+  "local": {
+   "gpus": 0
+  }
+ },
+ "publish": {
+  "artifact": "",
+  "include_directives": false
+ }
+}

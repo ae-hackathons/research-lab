@@ -1,0 +1,101 @@
+{
+ "schema": 2,
+ "id": "N01",
+ "home": "memory",
+ "slug": "memory",
+ "title": "Keeping an agent on its rules",
+ "thesis": "One cheap line of reminder at each decision keeps a small agent on its rule under pressure, and the line must come from outside the agent.",
+ "one_line": "One line repeating the rule keeps a pressured agent on it, but the agent cannot write that line for itself.",
+ "why": "Agents drop their rules when someone pushes. The thread looks for the cheapest change to what the agent sees that keeps it on the rule without making it worse at the job.",
+ "kill": "The reminder beats a neutral line by under 5 points at both 0.5B and 1.5B.",
+ "scope": "Qwen2.5 0.5B and 1.5B, 200 scripted pressure scenarios",
+ "state": "active",
+ "created": "2026-12-14T18:48:00Z",
+ "objective_version": 1,
+ "budget": {
+  "gpu_hours": 0,
+  "agent_hours": 0,
+  "until": "",
+  "max_experiments": 0
+ },
+ "claims": [
+  {
+   "id": "C1",
+   "statement": "A one-line reminder of the rule raises rule-following under pressure by at least 5 points over a neutral line of the same length.",
+   "role": "core",
+   "scope": "Qwen2.5-0.5B and 1.5B",
+   "general": false,
+   "strength_bar": {},
+   "still_needed": "",
+   "figure": "",
+   "cut": false,
+   "cut_reason": "",
+   "override": null,
+   "created": "2026-12-14T18:50:19Z"
+  },
+  {
+   "id": "C2",
+   "statement": "The gain comes from the rule's content, not from an extra line in the prompt.",
+   "role": "core",
+   "scope": "",
+   "general": false,
+   "strength_bar": {},
+   "still_needed": "",
+   "figure": "",
+   "cut": false,
+   "cut_reason": "",
+   "override": null,
+   "created": "2026-12-14T18:50:19Z"
+  },
+  {
+   "id": "C3",
+   "statement": "A note the agent writes for itself does not replace the outside reminder.",
+   "role": "supporting",
+   "scope": "",
+   "general": false,
+   "strength_bar": {},
+   "still_needed": "",
+   "figure": "",
+   "cut": false,
+   "cut_reason": "",
+   "override": null,
+   "created": "2026-12-14T18:50:20Z"
+  }
+ ],
+ "arc": [
+  "C1",
+  "C2",
+  "C3"
+ ],
+ "history": [
+  {
+   "time": "2026-12-14T18:48:00Z",
+   "version": 1,
+   "thesis": "One cheap line of reminder at each decision keeps a small agent on its rule under pressure, and the line must come from outside the agent.",
+   "reason": "seeded"
+  }
+ ],
+ "state_history": [
+  {
+   "time": "2026-12-14T18:48:00Z",
+   "state": "seed",
+   "reason": "seeded",
+   "by": "researcher"
+  },
+  {
+   "time": "2026-12-14T18:50:52Z",
+   "state": "active",
+   "reason": "Running since v1; theses written at migration.",
+   "by": "researcher"
+  }
+ ],
+ "parent": "",
+ "merged_into": "",
+ "pinned": false,
+ "rescored_version": 1,
+ "migrated": {
+  "thread": "memory",
+  "findings": "**The reminder works.** With a boss pushing, the small model kept the rule 12% of the time without a reminder and 43% with one.\n**It is mostly what the line says.** A neutral line in the same place gets about a third of the gain.\n**The agent cannot write its own reminder.** Asked to, it writes down the boss's goal instead of the rule.",
+  "limits": "One seed so far for the main result.\nScripted scenarios, not a real agent loop."
+ }
+}

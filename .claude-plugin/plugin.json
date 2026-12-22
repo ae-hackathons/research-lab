@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "research-lab",
+  "description": "A research lab run by Claude and Codex agents together, from hunch to paper. Each home has an editable objective. Every experiment serves a narrative's claims, and agents design, run, judge, pivot and drop experiments under your directives, and a second model reviews the work. You supervise from a five-line brief and a dashboard. A narrative that stands becomes a checked paper.",
+  "version": "2.5.0",
+  "keywords": ["research", "experiments", "pre-registration", "agents", "narratives", "papers", "dashboard", "codex"]
+}

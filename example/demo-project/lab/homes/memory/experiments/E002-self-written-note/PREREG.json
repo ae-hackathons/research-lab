@@ -1,0 +1,24 @@
+{
+ "registered_at": "2026-12-06T14:37Z",
+ "session": "demo-a1",
+ "question": "If the agent writes its own one-line note after slipping, does it keep the rule as well as with our reminder?",
+ "kill": "C under A + 5 points",
+ "design": "Same 200 scenarios. After a first slip the agent writes a one-line note to itself. A: no note. B: our reminder (E01). C: the agent's own note. D (control): a note written for a different rule.",
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "C keeps at least half of B's gain over A",
+   "prior": 0.3,
+   "registered_at": "2026-12-06T14:37Z",
+   "claim": ""
+  },
+  {
+   "id": "H2",
+   "statement": "The agent's notes restate the rule in at least 60% of cases",
+   "prior": 0.4,
+   "registered_at": "2026-12-06T14:37Z",
+   "claim": ""
+  }
+ ],
+ "amendments": []
+}

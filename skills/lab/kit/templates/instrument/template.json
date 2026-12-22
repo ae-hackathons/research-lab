@@ -1,0 +1,55 @@
+{
+ "name": "instrument",
+ "title": "Instrument validation",
+ "summary": "Is the measurement sound before we rely on it?",
+ "when": "Before any claim rests on a judge, metric or scorer. Produces a validated instrument, not claim evidence.",
+ "questions": [],
+ "design_fields": [
+  "instrument",
+  "hand_labels",
+  "agreement_measure",
+  "floor_ceiling_check",
+  "retest_check",
+  "ties_check"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Agreement with at least 50 hand labels",
+   "cost": "hours of labelling",
+   "go": "agreement at or above 0.8"
+  },
+  {
+   "step": 1,
+   "question": "Floor, ceiling and value ties",
+   "cost": "minutes",
+   "go": "no arm at a bound; under 20% identical values"
+  },
+  {
+   "step": 2,
+   "question": "Test-retest stability",
+   "cost": "one re-run",
+   "go": "same scores within noise"
+  }
+ ],
+ "validity": [
+  "hand_labels_independent"
+ ],
+ "detectors": {
+  "value-ties": {}
+ },
+ "verdict": "GO: the instrument is validated (cite this experiment); NO-GO: don't use it; MIXED: use it with the stated limits",
+ "facts": [
+  "agreement",
+  "n_labels",
+  "tie_share",
+  "retest_r"
+ ],
+ "figure": {
+  "kind": "agreement",
+  "facts": [
+   "agreement"
+  ]
+ },
+ "claim_evidence": false
+}

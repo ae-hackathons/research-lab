@@ -1,0 +1,89 @@
+{
+ "name": "ab",
+ "title": "A/B with a deciding control",
+ "summary": "Does this change cause that effect, beyond the cheap explanation?",
+ "when": "One change, one effect, and a cheap explanation to rule out. Not for dynamics over generations (use loop).",
+ "questions": [
+  {
+   "id": "deciding_control",
+   "ask": "What boring explanation does the control rule out?",
+   "max_words": 30,
+   "required_at": "designed"
+  }
+ ],
+ "design_fields": [
+  "arms",
+  "deciding_control",
+  "held_constant",
+  "primary_metric",
+  "scorer",
+  "unit_of_replication",
+  "interval_method",
+  "validity_check"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Does the instrument move at all?",
+   "cost": "minutes, 1 GPU",
+   "go": "a known contrast separates; the scorer is right on known answers"
+  },
+  {
+   "step": 1,
+   "question": "Smallest A/B: one seed, small model",
+   "cost": "under an hour",
+   "go": "predicted direction and the control doesn't explain it"
+  },
+  {
+   "step": 2,
+   "question": "Replicate: 3-4 seeds, full control",
+   "cost": "a few GPU-hours",
+   "go": "the registered criterion holds"
+  },
+  {
+   "step": 3,
+   "question": "Generalize: a second family or task",
+   "cost": "a few GPU-hours",
+   "go": "same sign"
+  },
+  {
+   "step": 4,
+   "question": "Scale up",
+   "cost": "set at the time",
+   "go": "set at the time",
+   "approval": "researcher"
+  }
+ ],
+ "validity": [
+  "manipulation_took",
+  "not_floor_or_ceiling",
+  "scorer_matches_known_answers"
+ ],
+ "detectors": {
+  "control-explains": {},
+  "underpowered": {},
+  "floor-ceiling": {
+   "margin": 0.05
+  }
+ },
+ "verdict": "INCONCLUSIVE if any validity check fails; else GO if every core hypothesis holds at its claim's strength bar; NO-GO if the primary hypothesis fails; else MIXED",
+ "facts": [
+  "b_minus_a",
+  "c_minus_a",
+  "n_items",
+  "n_seeds"
+ ],
+ "figure": {
+  "kind": "effect_by_arm",
+  "facts": [
+   "b_minus_a",
+   "c_minus_a"
+  ]
+ },
+ "detect": {
+  "control_explains": {
+   "effect": "b_minus_a",
+   "control": "c_minus_a"
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "name": "loop",
+ "title": "Loop (generations)",
+ "summary": "What happens over generations of self-training or selection?",
+ "when": "Iterated dynamics: self-training, selection, evolution. Needs a no-selection arm.",
+ "questions": [],
+ "design_fields": [
+  "generations",
+  "what_is_kept",
+  "selection_arm",
+  "random_keep_arm",
+  "measure",
+  "selection_vs_transmission"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "One generation: does the keep step select what we think?",
+   "cost": "one generation",
+   "go": "the selection differential has the predicted sign"
+  },
+  {
+   "step": 1,
+   "question": "Five generations, both arms",
+   "cost": "five generations",
+   "go": "the arms diverge as registered"
+  },
+  {
+   "step": 2,
+   "question": "Full run, 3 seeds",
+   "cost": "large",
+   "go": "the registered criterion holds"
+  }
+ ],
+ "validity": [
+  "random_keep_arm_runs",
+  "measure_stable_across_generations"
+ ],
+ "detectors": {
+  "shrinking-effect": {}
+ },
+ "verdict": "GO if the selection arm departs from the random-keep arm as registered; NO-GO if not; separate selection from transmission",
+ "facts": [
+  "selection_differential",
+  "final_gap",
+  "n_generations"
+ ],
+ "figure": {
+  "kind": "measure_by_generation",
+  "facts": [
+   "final_gap"
+  ]
+ }
+}

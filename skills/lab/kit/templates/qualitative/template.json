@@ -1,0 +1,47 @@
+{
+ "name": "qualitative",
+ "title": "Qualitative coding",
+ "summary": "What do the outputs say, read by people or by blind readers?",
+ "when": "Reading outputs. Needs a codebook written before reading, two or more readers, and an agreement measure.",
+ "questions": [],
+ "design_fields": [
+  "codebook",
+  "readers",
+  "items_per_reader",
+  "agreement_measure",
+  "blinding"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Pilot the codebook on 20 items",
+   "cost": "an hour",
+   "go": "readers agree at or above 0.7"
+  },
+  {
+   "step": 1,
+   "question": "Code the full set",
+   "cost": "hours",
+   "go": "agreement holds; counts as registered"
+  }
+ ],
+ "validity": [
+  "codebook_before_reading",
+  "readers_blind"
+ ],
+ "detectors": {
+  "judge-unvalidated": {}
+ },
+ "verdict": "GO if the registered counts hold with agreement above threshold; NO-GO if not",
+ "facts": [
+  "agreement",
+  "n_items",
+  "count_primary"
+ ],
+ "figure": {
+  "kind": "counts_with_excerpts",
+  "facts": [
+   "count_primary"
+  ]
+ }
+}

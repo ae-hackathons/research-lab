@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace-manifest.json",
+  "name": "research-lab",
+  "owner": {
+    "name": "research-lab"
+  },
+  "description": "The research-lab skills, installable as a Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "research-lab",
+      "source": "./",
+      "version": "2.5.0",
+      "description": "From hunch to paper: agents run pre-registered experiments toward a narrative's claims while you supervise. Each narrative is completed or dropped, and a completed one becomes a paper.",
+      "keywords": ["research", "experiments", "pre-registration", "agents", "narratives", "papers", "dashboard", "codex"]
+    }
+  ]
+}

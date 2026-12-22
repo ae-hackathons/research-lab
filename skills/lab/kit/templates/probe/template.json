@@ -1,0 +1,55 @@
+{
+ "name": "probe",
+ "title": "Probe",
+ "summary": "What does the model represent internally?",
+ "when": "Reading a property from activations. Needs control tasks or shuffled-label probes and held-out data.",
+ "questions": [],
+ "design_fields": [
+  "property",
+  "layers",
+  "probe_type",
+  "control_task",
+  "held_out_split",
+  "primary_metric"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Does the probe beat its control on one layer?",
+   "cost": "minutes",
+   "go": "above the shuffled-label probe"
+  },
+  {
+   "step": 1,
+   "question": "All layers, held-out data",
+   "cost": "an hour",
+   "go": "the registered pattern by layer"
+  },
+  {
+   "step": 2,
+   "question": "A second model",
+   "cost": "an hour",
+   "go": "same pattern"
+  }
+ ],
+ "validity": [
+  "no_leakage",
+  "control_probe_at_chance"
+ ],
+ "detectors": {
+  "leakage": {}
+ },
+ "verdict": "GO if the probe beats its control on held-out data as registered; NO-GO if it doesn't",
+ "facts": [
+  "probe_acc",
+  "control_acc",
+  "best_layer"
+ ],
+ "figure": {
+  "kind": "probe_by_layer",
+  "facts": [
+   "probe_acc",
+   "control_acc"
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "name": "analogy",
+ "title": "Analogy",
+ "summary": "Does a finding from another field predict something here?",
+ "when": "For connect homes: map a finding from A onto B and find the prediction B's literature doesn't make.",
+ "questions": [],
+ "design_fields": [
+  "source_finding",
+  "citation",
+  "mapping",
+  "prediction",
+  "test_plan"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "State the mapping and the new prediction",
+   "cost": "an hour",
+   "go": "the prediction is testable and new"
+  },
+  {
+   "step": 1,
+   "question": "Spawn the test (an ab or observational experiment)",
+   "cost": "minutes",
+   "go": "the test is filed as a hunch"
+  }
+ ],
+ "validity": [],
+ "detectors": {},
+ "verdict": "GO if the mapping yields a new, testable prediction (filed as a hunch); an analogy never supports a claim by itself",
+ "facts": [],
+ "figure": {
+  "kind": "none"
+ },
+ "claim_evidence": false
+}

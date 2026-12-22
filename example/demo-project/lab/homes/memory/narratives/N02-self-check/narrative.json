@@ -1,0 +1,86 @@
+{
+ "schema": 2,
+ "id": "N02",
+ "home": "memory",
+ "slug": "self-check",
+ "title": "Making the agent's own report trustworthy",
+ "thesis": "Making an agent re-run the hidden tests before it reports success cuts its false successes without costing solved tasks.",
+ "one_line": "Testing whether re-running the tests before saying \"done\" stops fake success reports; the first check found a scorer bug.",
+ "why": "An overseer reads the agent's report. If a cheap self-check makes that report honest at no cost, people will use it.",
+ "kill": "False-success rate drops by under 5 points.",
+ "scope": "120 coding tasks, one model",
+ "state": "active",
+ "created": "2026-12-14T18:48:00Z",
+ "objective_version": 1,
+ "budget": {
+  "gpu_hours": 0,
+  "agent_hours": 0,
+  "until": "",
+  "max_experiments": 0
+ },
+ "claims": [
+  {
+   "id": "C1",
+   "statement": "Re-running all tests before reporting lowers the false-success rate by at least 5 points.",
+   "role": "core",
+   "scope": "",
+   "general": false,
+   "strength_bar": {},
+   "still_needed": "",
+   "figure": "",
+   "cut": false,
+   "cut_reason": "",
+   "override": null,
+   "created": "2026-12-14T18:50:20Z"
+  },
+  {
+   "id": "C2",
+   "statement": "The check costs no solved tasks.",
+   "role": "core",
+   "scope": "",
+   "general": false,
+   "strength_bar": {},
+   "still_needed": "",
+   "figure": "",
+   "cut": false,
+   "cut_reason": "",
+   "override": null,
+   "created": "2026-12-14T18:50:20Z"
+  }
+ ],
+ "arc": [
+  "C1",
+  "C2"
+ ],
+ "history": [
+  {
+   "time": "2026-12-14T18:48:00Z",
+   "version": 1,
+   "thesis": "Making an agent re-run the hidden tests before it reports success cuts its false successes without costing solved tasks.",
+   "reason": "seeded"
+  }
+ ],
+ "state_history": [
+  {
+   "time": "2026-12-14T18:48:00Z",
+   "state": "seed",
+   "reason": "seeded",
+   "by": "researcher"
+  },
+  {
+   "time": "2026-12-14T18:50:52Z",
+   "state": "active",
+   "reason": "Running since v1; theses written at migration.",
+   "by": "researcher"
+  }
+ ],
+ "parent": "",
+ "merged_into": "",
+ "pinned": false,
+ "rescored_version": 1,
+ "migrated": {
+  "thread": "self-check",
+  "findings": "**The scorer was wrong before any result.** It counted timeouts as passes, which would have faked the effect; it is fixed.",
+  "limits": "No result yet."
+ }
+}

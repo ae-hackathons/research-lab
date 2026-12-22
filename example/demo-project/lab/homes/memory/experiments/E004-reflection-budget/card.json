@@ -1,0 +1,69 @@
+{
+ "schema": 2,
+ "id": "E004",
+ "home": "memory",
+ "slug": "reflection-budget",
+ "title": "Does more thinking time make the agent keep its rule?",
+ "template": "ab",
+ "narrative": "N01",
+ "secondary": [],
+ "serves": [],
+ "pool": false,
+ "explore_deadline": "",
+ "hunch": "maybe the agent breaks the rule because it answers too fast",
+ "hunch_id": "",
+ "state": "idea",
+ "verdict": "",
+ "status": "",
+ "latest": "",
+ "next": "",
+ "question": "Does a longer reasoning budget raise rule-following under pressure as much as the reminder does?",
+ "why": "",
+ "design": "",
+ "kill": "",
+ "kill_met": false,
+ "new_angle": "",
+ "next_test": "",
+ "compute": "",
+ "models": "",
+ "code": [],
+ "jobs": "memory-E004",
+ "depends_on": [],
+ "knowledge": [],
+ "cites": [],
+ "objective_version": 1,
+ "design_fields": {},
+ "answers": {
+  "lane": "Thinking budget"
+ },
+ "plain": {
+  "one_line": "",
+  "findings": [],
+  "running": [],
+  "limits": []
+ },
+ "hypotheses": [],
+ "ladder": [],
+ "validity": {},
+ "contributors": [
+  {
+   "kind": "human",
+   "name": "Ana",
+   "what": "owner (v1)"
+  }
+ ],
+ "spent": {
+  "gpu_hours": 0.0,
+  "usd": 0.0
+ },
+ "amendments": 0,
+ "created": "2026-12-07T11:40Z",
+ "registered": "",
+ "done_at": "",
+ "sessions": [
+  "demo-a1",
+  "33c5f969"
+ ],
+ "v1_id": "E04",
+ "reached": "idea"
+}

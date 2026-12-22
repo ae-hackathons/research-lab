@@ -1,0 +1,71 @@
+{
+ "name": "dose",
+ "title": "Dose-response",
+ "summary": "How does the effect change as one variable changes?",
+ "when": "One variable with an ordering (strength, length, temperature, share). Needs at least 4 levels and a zero.",
+ "questions": [
+  {
+   "id": "shape",
+   "ask": "What shape do we bet on?",
+   "type": "select",
+   "options": [
+    "monotone",
+    "threshold",
+    "inverted U",
+    "flat"
+   ],
+   "required_at": "designed"
+  }
+ ],
+ "design_fields": [
+  "variable",
+  "levels",
+  "zero_level",
+  "shape_predicted",
+  "primary_metric",
+  "scorer",
+  "interval_method"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Do the end levels differ at all?",
+   "cost": "two runs",
+   "go": "the extremes separate"
+  },
+  {
+   "step": 1,
+   "question": "Every level, one seed",
+   "cost": "one run per level",
+   "go": "the predicted shape is visible"
+  },
+  {
+   "step": 2,
+   "question": "Every level, 3 seeds",
+   "cost": "a few GPU-hours",
+   "go": "the registered shape holds"
+  }
+ ],
+ "validity": [
+  "not_floor_or_ceiling",
+  "levels_fixed_before_run"
+ ],
+ "detectors": {
+  "floor-ceiling": {
+   "margin": 0.05
+  }
+ },
+ "verdict": "GO if the registered shape (monotone, threshold, inverted U) holds with intervals; NO-GO if the curve is flat; else MIXED",
+ "facts": [
+  "slope",
+  "peak_level",
+  "n_levels",
+  "n_seeds"
+ ],
+ "figure": {
+  "kind": "dose_response",
+  "facts": [
+   "slope"
+  ]
+ }
+}

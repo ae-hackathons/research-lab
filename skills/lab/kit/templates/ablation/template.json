@@ -1,0 +1,69 @@
+{
+ "name": "ablation",
+ "title": "Ablation",
+ "summary": "Which part of a method carries the effect?",
+ "when": "A method with several parts works; find which parts it needs. Not for a single change (use ab).",
+ "questions": [
+  {
+   "id": "parts",
+   "ask": "Which parts are we taking out?",
+   "max_words": 30,
+   "required_at": "designed"
+  }
+ ],
+ "design_fields": [
+  "reference_arm",
+  "components",
+  "arms",
+  "primary_metric",
+  "scorer",
+  "unit_of_replication",
+  "interval_method"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Does the full method reproduce its effect here?",
+   "cost": "one run",
+   "go": "the reference arm matches the known effect"
+  },
+  {
+   "step": 1,
+   "question": "Remove one component at a time, one seed",
+   "cost": "one run per component",
+   "go": "at least one removal moves the metric"
+  },
+  {
+   "step": 2,
+   "question": "Replicate the decisive removals: 3 seeds",
+   "cost": "a few GPU-hours",
+   "go": "the registered criterion holds"
+  },
+  {
+   "step": 3,
+   "question": "Sufficiency: each necessary component alone",
+   "cost": "one run per component",
+   "go": "set at the time"
+  }
+ ],
+ "validity": [
+  "reference_reproduces",
+  "not_floor_or_ceiling"
+ ],
+ "detectors": {
+  "control-explains": {},
+  "underpowered": {}
+ },
+ "verdict": "Which components are necessary (removing them loses the effect) and which are sufficient (alone they keep it)",
+ "facts": [
+  "full_effect",
+  "loss_per_component",
+  "n_seeds"
+ ],
+ "figure": {
+  "kind": "effect_lost_per_component",
+  "facts": [
+   "loss_per_component"
+  ]
+ }
+}

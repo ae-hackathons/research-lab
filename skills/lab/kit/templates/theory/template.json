@@ -1,0 +1,43 @@
+{
+ "name": "theory",
+ "title": "Theory",
+ "summary": "Does a model or derivation predict the data?",
+ "when": "A model with assumptions and at least one prediction that data can check.",
+ "questions": [],
+ "design_fields": [
+  "model",
+  "assumptions",
+  "prediction",
+  "data_for_check"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Derive the prediction",
+   "cost": "hours",
+   "go": "a number or shape that data can check"
+  },
+  {
+   "step": 1,
+   "question": "Check it against data",
+   "cost": "varies",
+   "go": "the registered match criterion"
+  }
+ ],
+ "validity": [
+  "assumptions_stated"
+ ],
+ "detectors": {},
+ "verdict": "GO if the prediction matches the data as registered; NO-GO if not",
+ "facts": [
+  "predicted",
+  "observed"
+ ],
+ "figure": {
+  "kind": "prediction_vs_data",
+  "facts": [
+   "predicted",
+   "observed"
+  ]
+ }
+}

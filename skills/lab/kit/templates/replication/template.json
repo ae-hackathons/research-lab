@@ -1,0 +1,52 @@
+{
+ "name": "replication",
+ "title": "Replication",
+ "summary": "Does a result hold with new seeds, new data or a new implementation?",
+ "when": "Re-run a finished experiment, changing one named thing. Not for a new family or task (use generalization).",
+ "questions": [
+  {
+   "id": "differs",
+   "ask": "What differs from the original, and nothing else?",
+   "max_words": 30,
+   "required_at": "designed"
+  }
+ ],
+ "design_fields": [
+  "original",
+  "original_facts",
+  "what_differs",
+  "primary_metric",
+  "interval_method"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Does the re-implementation match the original on its own data?",
+   "cost": "one run",
+   "go": "same number within noise"
+  },
+  {
+   "step": 1,
+   "question": "Replicate with the named change",
+   "cost": "as the original",
+   "go": "same sign, overlapping interval"
+  }
+ ],
+ "validity": [
+  "reimplementation_matches"
+ ],
+ "detectors": {},
+ "verdict": "GO if same sign and the intervals overlap; NO-GO otherwise. A failed replication moves the original's claims toward contested",
+ "facts": [
+  "original_effect",
+  "replication_effect",
+  "n_seeds"
+ ],
+ "figure": {
+  "kind": "original_vs_replication",
+  "facts": [
+   "original_effect",
+   "replication_effect"
+  ]
+ }
+}

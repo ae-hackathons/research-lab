@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>research-lab</title>
+<meta name="claude:search" content="An introduction to research-lab, a research lab kit where Claude Code and Codex agents run pre-registered experiments and review each other's work. A working simulation shows how the kit holds an experiment that uses up sessions without settling anything until it is rerouted. Real output from a demo lab, the measured problems from two math runs, and links to the lab's dashboards. A bulletin-style page with a ruled column of figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--soft:light-dark(#4a5258,#a9b7bb);--teal:light-dark(#0b5d63,#5fc4c9);--rule:light-dark(#d5d9dc,#2a3a3e);--panel:light-dark(#f4f6f7,#132024);--warn:light-dark(#a3301c,#ff8a73);--wait:light-dark(#e3e7e9,#22353a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:17px;margin:0 0 .3em}
+p{max-width:68ch;margin:.5em 0 1em}a{color:var(--teal)}
+.lead{font-size:17px;color:var(--soft);max-width:72ch}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:20px}
+.sim{border-top:3px solid var(--ink);padding-top:14px}
+.fig{border-top:3px solid var(--ink)}
+.fig div{border-bottom:1px solid var(--rule);padding:14px 0}
+.fig b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(30px,3.4vw,42px);line-height:1.05;color:var(--teal)}
+.fig span{font-size:14px;color:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:600 14px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--teal)}button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:4px;align-items:stretch;min-height:56px;padding:8px 0;overflow-x:auto;border-bottom:1px solid var(--rule)}
+.blk{flex:none;display:flex;align-items:flex-end;padding:6px 8px;font-size:13px;border-radius:4px;color:var(--bg);background:var(--teal)}
+.blk.job{background:repeating-linear-gradient(135deg,var(--wait) 0 6px,transparent 6px 12px);color:var(--soft);border:1px solid var(--rule)}
+.blk.set{background:var(--ink);width:auto}.blk.rr{background:transparent;color:var(--teal);border:2px dashed var(--teal)}
+.blk.end{background:var(--warn)}
+.meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:14px 0 6px}
+.m label{font-size:14px;color:var(--soft)}.bar{height:12px;background:var(--wait);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}.over .bar i{background:var(--warn)}
+.say{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);border-left:3px solid var(--teal);padding:10px 12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.say.bad{border-left-color:var(--warn)}
+.note{font-size:13px;color:var(--soft)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+.ex{border-top:1px solid var(--rule);padding-top:14px}
+pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:12px 14px;font:13.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--rule)}
+thead th{font-size:14px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink)}td:first-child{width:45%}
+.alt{background:var(--panel)}
+.res b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(26px,3vw,36px);color:var(--teal);display:block;margin:.2em 0}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.copy{float:right;min-height:36px;font-size:13px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:820px){.top,.grid2{grid-template-columns:minmax(0,1fr)}.meters{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<section class="band"><div class="in">
+<h1>A research lab run by agents, checked by a second model</h1>
+<p class="lead">research-lab turns your research question into pre-registered experiments that agents design, run and judge, with every claim tied to recorded evidence. Claude Code and Codex agents work in the same lab, a critic always comes from the other model, and an experiment that stops going anywhere is held until it is rerouted. You supervise from a five-line brief and a dashboard.</p>
+<div class="top">
+<div class="sim" id="sim">
+<h3>Try the dead-end rule on one experiment</h3>
+<div class="ctl"><span class="seg" role="group" aria-label="Budget"><button id="b-def" aria-pressed="true">Default: 3 sessions or 4 hours</button><button id="b-hack" aria-pressed="false">Hackathon: 2 or 2</button></span></div>
+<div class="row" id="tl" aria-label="What happened to the experiment"></div>
+<div class="meters"><div class="m" id="m-s"><label>Runner sessions since anything settled: <span id="v-s"></span></label><div class="bar"><i id="f-s"></i></div></div>
+<div class="m" id="m-h"><label>Active hours since anything settled: <span id="v-h"></span></label><div class="bar"><i id="f-h"></i></div></div></div>
+<div class="ctl">
+<button class="pri" id="a-run">Runner session (nothing settles)</button>
+<button id="a-job">Wait 3 hours on a job</button>
+<button id="a-set">A step's outcome comes in</button>
+<button id="a-rev">The critic closes a review</button>
+</div>
+<div class="ctl">
+<button id="d-cont">Decider: continue</button>
+<button id="d-sharp">Decider: sharpen</button>
+<button id="d-drop">Decider: drop</button>
+<button id="a-reset">Start over</button>
+</div>
+<div class="say" id="say" aria-live="polite"></div>
+<p class="note">A simulation of the kit's rule. The held-back line and the refusals use the kit's own wording.</p>
+</div>
+<div class="fig" aria-label="Figures">
+<div><b>2</b><span>Math Hackathon results this lab produced this week, both with Lean-checked parts</span></div>
+<div><b>7</b><span>agent roles: director, runner, critic, decider, scout, steward and writer</span></div>
+<div><b>16</b><span>experiment templates, from A/B and ablation to scaling, replication and theory, each with its own validity checks</span></div>
+<div><b>0</b><span>dependencies beyond Python's standard library</span></div>
+</div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>What it does</h2>
+<div class="grid2" id="does"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Examples from a demo lab</h2>
+<p class="note">Real output of the kit, from a demo lab with stand-in Claude and Codex programs. They finish at once, so hours read 0.0.</p>
+<div class="grid2" id="examples"></div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>The lab behind both math entries</h2>
+<p>A Codex agent took every role. Claude Opus 5.5 then audited each result, formalized the key parts in Lean and commissioned referee reads. No human has refereed the mathematics yet. The dashboards are read-only snapshots of that lab's own records; it stopped when the work moved to Lean, so its narratives show as stalled.</p>
+<div class="grid2">
+<div class="res"><h3>MAIS-O62: width of exact modular addition</h3><b>about 7p/4 neurons</b><p>A lower bound for every odd p, checked in Lean. The best published bound was (3p + 3)/2.</p>
+<div class="links"><a href="snapshots/phase.html">The lab's dashboard</a><a href="https://github.com/ae-hackathons/mais-o62-width">Repository</a><a href="https://mais-o62-width-production.up.railway.app">Explainer</a><a href="https://github.com/Math-for-AI-Safety/MAIS/issues/94#issuecomment-7956759021">MAIS #94</a></div></div>
+<div class="res"><h3>BIN-C2: deterministic natural latents for two bits</h3><b>C₂ = 1.8183762…</b><p>The exact constant, at one asymmetric law. Lower bound checked in Lean; the upper bound is computer-assisted.</p>
+<div class="links"><a href="snapshots/binary.html">The lab's dashboard</a><a href="https://github.com/ae-hackathons/natural-latents-binary-c2">Repository</a><a href="https://natural-latents-binary-c2-production.up.railway.app">Explainer</a><a href="https://github.com/AlexisOlson/stochastic-to-deterministic-latents/issues/18">Olson #18</a></div></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Start a lab</h2>
+<div class="grid2">
+<div><button class="copy" id="copy">Copy</button>
+<pre id="cmds">git clone https://github.com/ae-hackathons/research-lab
+python3 research-lab/skills/lab/kit/lab.py init ~/my-project --home-id main --title "My question"
+cd ~/my-project
+python3 lab/lab.py hunch "a hunch, in your own words"
+python3 lab/lab.py run --once --dry-run   # what it would start
+python3 lab/lab.py run                    # 2 hours, at most 3 agents
+python3 lab/lab.py serve                  # the dashboard</pre></div>
+<div><p>It needs Python 3.9 or later and the Claude Code CLI, the Codex CLI, or both. With both installed, critics run on the other model. The kit uses the standard library only.</p>
+<p>Budgets are settings: <code>run.hours</code>, <code>run.agents</code> and <code>run.weekly_pause_at</code> in <code>lab.json</code>, or <code>lab run --hours 6 --agents 5</code> for one run. Running both models in one lab is tested with stand-in programs; it hasn't had a live run yet.</p></div>
+</div>
+<footer><div class="links"><a href="https://github.com/ae-hackathons/research-lab">Repository</a><a href="https://github.com/ae-hackathons/research-lab/tree/main/docs">Design docs</a><span>AE Math Hackathon, December 2026</span></div></footer>
+</div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const does = [
+  ["You set the direction", "An objective with its bar, your hunches in your own words, and standing directives. The lab asks you only what only you can decide, each time with a recommended option and a default."],
+  ["Every experiment is registered first", "Agents design each test from a template, write down its predictions and get it past a critic before it runs. Claim statuses are computed from the evidence; nobody types them."],
+  ["Work is organized as narratives", "A narrative is a thesis with a few claims and a kill criterion. It ends completed or dropped. A completed one becomes a paper draft in which every number points to a recorded fact."],
+  ["Claude and Codex share the lab", "A heartbeat starts agents headless on Claude Code or Codex. When one model is down or near its usage limit, the other takes its agents."],
+  ["A second model checks the work", "A critic runs on the other model from the work it reviews, and every review records whether it was independent."],
+  ["Dead ends are stopped by a count", "When an experiment uses up its sessions or hours with nothing settled, no agent works on it until it is rerouted. A second dead end must be parked or dropped. The simulation above shows the rule."],
+  ["Budgets you set", "A run lasts 2 hours with at most 3 agents and pauses at 70% of your weekly limit, unless you change it for the lab or for one run. A session that goes quiet is stopped."],
+  ["A dashboard that stays readable", "Home, narratives, experiments, inbox, timeline and usage, with a cap on every list, at hundreds of experiments. Snapshots are read-only pages you can share."]
+];
+$("does").innerHTML = does.map(([h, p]) => `<div class="ex"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
+
+const examples = [
+  ["A critic goes to the other model", "The work was done on Claude, so the critic starts on Codex.",
+   "$ lab.py run --once --dry-run\n17:18 would start critic-E001 (review V001 (design) is open) on codex"],
+  ["A dead end is held", "Three runner sessions wrote notes; nothing settled. The heartbeat stops starting the runner.",
+   "$ lab.py run --once --dry-run\n17:18 would start critic-E001 (review V001 (design) is open) on codex\n  held back: runner-E002: a dead end (3 runner sessions, 0.0 hours with nothing settled); waits to be rerouted"],
+  ["The decider can't wave it through", "Calling it moving, or continuing it, is refused.",
+   "$ lab.py judge E002 --progress \"moving: notes every session\" ...\nlab: E002 is a dead end by the kit's count: 3 runner sessions, 0.0 hours with nothing settled. Judge its progress slow or stuck\n\n$ lab.py judge E002 --progress \"slow: ...\" --move continue ...\nlab: E002 is a dead end by the kit's count (3 runner sessions, 0.0 hours): reroute it. Sharpen, repair or pivot it once, with --next naming the smaller, different step, or park or drop it"],
+  ["A reroute is accepted", "A sharpen with a smaller, different next step starts the count again.",
+   "$ lab.py judge E002 --progress \"slow: ...\" --move sharpen --next \"E002 step 1 checks the p = 11 case alone\"\nJ001 E002: slow, solid, high → sharpen\n  now make the move: lab.py move sharpen E002 \"<what changes>\", then tell runner-E002"],
+  ["Every run has a budget", "Two hours and three agents unless the lab or the run says otherwise.",
+   "$ lab.py run\nheartbeat: every 5 minutes. Ctrl-C stops it; live agents keep running. This run: 2 hours, at most 3 agents."],
+  ["A quiet session is stopped", "Its next session is told why. Shown at the default of 45 minutes.",
+   "stopped runner-E001 (quiet 45 minutes)\n\nYour last session was stopped after it went quiet inside one reply. Work in smaller steps, and record each one through lab.py as you go."]
+];
+$("examples").innerHTML = examples.map(([h, p, code]) => `<div class="ex"><h3>${esc(h)}</h3><p class="note">${esc(p)}</p><pre>${esc(code)}</pre></div>`).join("");
+
+const B = {def: {s: 3, h: 4}, hack: {s: 2, h: 2}};
+let st;
+const fresh = () => ({b: st ? st.b : "def", n: 0, h: 0, rerouted: false, items: [], j: 0, ended: false, msg: "The runner works on E002. Add sessions, waits and outcomes, then let the decider act.", bad: false});
+st = fresh();
+const bud = () => B[st.b];
+const dead = () => !st.ended && (st.n >= bud().s || st.h >= bud().h);
+const spent = () => `${st.n} runner session${st.n === 1 ? "" : "s"}, ${st.h.toFixed(1)} hours`;
+const say = (m, bad = false) => { st.msg = m; st.bad = bad; };
+const add = (cls, label, w) => st.items.push([cls, label, w]);
+
+function draw() {
+  const b = bud();
+  $("tl").innerHTML = st.items.length ? st.items.map(([c, l, w]) => `<span class="blk ${c}" style="min-width:${w}px">${esc(l)}</span>`).join("") : '<span class="note">Nothing yet.</span>';
+  $("tl").scrollLeft = $("tl").scrollWidth;
+  $("v-s").textContent = `${st.n} of ${b.s}`;
+  $("v-h").textContent = `${st.h.toFixed(1)} of ${b.h}`;
+  $("f-s").style.width = Math.min(100, 100 * st.n / b.s) + "%";
+  $("f-h").style.width = Math.min(100, 100 * st.h / b.h) + "%";
+  $("m-s").classList.toggle("over", st.n >= b.s);
+  $("m-h").classList.toggle("over", st.h >= b.h);
+  const d = dead();
+  let m = st.msg;
+  if (d && !st.bad) m = `held back: runner-E002: a dead end (${spent()} with nothing settled); waits to be rerouted`;
+  $("say").textContent = m;
+  $("say").classList.toggle("bad", d || st.bad);
+  $("a-run").disabled = d || st.ended;
+  for (const id of ["a-job", "a-set", "a-rev", "d-cont", "d-sharp", "d-drop"]) $(id).disabled = st.ended;
+  $("b-def").setAttribute("aria-pressed", st.b === "def");
+  $("b-hack").setAttribute("aria-pressed", st.b === "hack");
+}
+function settle(label, msg) { st.n = 0; st.h = 0; st.rerouted = false; add("set", label, 24); say(msg); }
+function judge(move) {
+  st.j += 1;
+  const id = "J" + String(st.j).padStart(3, "0");
+  if (dead()) {
+    if (move === "continue") return say(`lab: E002 is a dead end by the kit's count (${spent()}): reroute it. Sharpen, repair or pivot it once, with --next naming the smaller, different step, or park or drop it`, true);
+    if (move === "sharpen" && st.rerouted) return say(`lab: E002 went past its reroute budget again after a reroute (${spent()}): park or drop it. A drop's --next files the next approach as a hunch`, true);
+    if (move === "sharpen") { st.n = 0; st.h = 0; st.rerouted = true; add("rr", "rerouted", 24); return say(`${id} E002: slow, solid, high → sharpen\n  the count starts again; a second dead end must be parked or dropped`); }
+  }
+  if (move === "drop") { st.ended = true; add("end", "dropped", 24); return say(`${id} E002: stuck, solid, high → drop\n  its --next is filed as a hunch: the next approach, not this one again`); }
+  if (move === "continue") return say(`${id} E002: moving, solid, high → continue`);
+  return say(`${id} E002: slow, solid, high → sharpen`);
+}
+const acts = {
+  "a-run": () => { st.n += 1; st.h += 0.7; add("", "session", 64); say(`runner-E002 ended: notes written, nothing settled (${spent()})`); },
+  "a-job": () => { add("job", "job, 3 h", 90); say("A job ran for 3 hours. Waiting isn't effort: the meter doesn't move."); },
+  "a-set": () => settle("outcome", "Step 1 came back: an outcome settles it, and the count starts again."),
+  "a-rev": () => settle("review", "V002 closed: pass. A ruling settles it, and the count starts again."),
+  "d-cont": () => judge("continue"), "d-sharp": () => judge("sharpen"), "d-drop": () => judge("drop"),
+  "a-reset": () => { st = fresh(); },
+  "b-def": () => { st.b = "def"; }, "b-hack": () => { st.b = "hack"; }
+};
+for (const [id, f] of Object.entries(acts)) $(id).addEventListener("click", () => { f(); draw(); });
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("cmds").textContent); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Select and copy"; }
+  setTimeout(() => { $("copy").textContent = "Copy"; }, 1800);
+});
+for (let i = 0; i < 2; i++) acts["a-run"]();
+acts["a-job"]();
+draw();
+}
+</script>
+</body></html>

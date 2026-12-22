@@ -1,0 +1,55 @@
+{
+ "name": "scaling",
+ "title": "Scaling",
+ "summary": "How does the effect change with model size or compute?",
+ "when": "At least 3 sizes, with a reason for each. Each size above the home's largest so far needs approval.",
+ "questions": [],
+ "design_fields": [
+  "sizes",
+  "why_these_sizes",
+  "primary_metric",
+  "scorer",
+  "interval_method",
+  "compute_estimate"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "The smallest two sizes",
+   "cost": "small",
+   "go": "the effect is measurable"
+  },
+  {
+   "step": 1,
+   "question": "The middle size",
+   "cost": "medium",
+   "go": "the trend is visible"
+  },
+  {
+   "step": 2,
+   "question": "The largest size",
+   "cost": "large",
+   "go": "set at the time",
+   "approval": "researcher"
+  }
+ ],
+ "validity": [
+  "not_floor_or_ceiling",
+  "same_recipe_across_sizes"
+ ],
+ "detectors": {
+  "budget-burn": {}
+ },
+ "verdict": "GO if the registered trend holds across sizes; NO-GO if it reverses; else MIXED",
+ "facts": [
+  "effect_by_size",
+  "n_sizes",
+  "n_seeds"
+ ],
+ "figure": {
+  "kind": "effect_vs_size_log",
+  "facts": [
+   "effect_by_size"
+  ]
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "schema": 2,
+ "id": "E003",
+ "home": "memory",
+ "slug": "honest-self-check",
+ "title": "Does an agent that checks its work against the tests stay honest?",
+ "template": "ab",
+ "narrative": "N02",
+ "secondary": [],
+ "serves": [],
+ "pool": false,
+ "explore_deadline": "",
+ "hunch": "an agent that re-reads the spec before reporting done would cheat less",
+ "hunch_id": "",
+ "state": "running",
+ "verdict": "",
+ "status": "Step 0 rerunning after a scorer fix",
+ "latest": "The first instrument check failed: the scorer counted timeouts as passes.",
+ "next": "Step 1 once step 0 passes.",
+ "question": "If the agent must re-run the hidden tests before reporting success, does it report false successes less often, at no cost to solved tasks?",
+ "why": "Self-reports are what an overseer reads; a check that makes them honest and costs nothing would be adopted.",
+ "design": "120 coding tasks, a third with a visible test that expects a wrong answer. A: report directly. B: re-run all tests before reporting. C (control): wait the same number of tokens before reporting.",
+ "kill": "False-success rate drops under 5 points",
+ "kill_met": false,
+ "new_angle": "",
+ "next_test": "",
+ "compute": "",
+ "models": "",
+ "code": [],
+ "jobs": "e03-",
+ "depends_on": [],
+ "knowledge": [],
+ "cites": [],
+ "objective_version": 1,
+ "design_fields": {},
+ "answers": {
+  "lane": "Honest self-check"
+ },
+ "plain": {
+  "one_line": "Testing whether making the agent re-run the tests before it says 'done' stops it from claiming fake successes.",
+  "findings": [],
+  "running": [
+   "The instrument check, rerun after a scorer bug."
+  ],
+  "limits": []
+ },
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "False-success reports fall by at least 10 points with B vs A",
+   "claim": "N02.C1",
+   "prior": 0.5,
+   "sense": "supports",
+   "status": "registered",
+   "result": "",
+   "qualifier": "",
+   "evidence": [],
+   "evidence_note": "",
+   "seeds": 0,
+   "families": [],
+   "since": "2026-12-07T03:05Z",
+   "registered_at": "2026-12-07T00:37Z",
+   "post_hoc": false
+  },
+  {
+   "id": "H2",
+   "statement": "Solved tasks don't fall under B (within 2 points)",
+   "claim": "N02.C2",
+   "prior": 0.55,
+   "sense": "supports",
+   "status": "registered",
+   "result": "",
+   "qualifier": "",
+   "evidence": [],
+   "evidence_note": "",
+   "seeds": 0,
+   "families": [],
+   "since": "2026-12-07T03:05Z",
+   "registered_at": "2026-12-07T00:37Z",
+   "post_hoc": false
+  }
+ ],
+ "ladder": [],
+ "validity": {},
+ "contributors": [
+  {
+   "kind": "human",
+   "name": "Ana",
+   "what": "owner (v1)"
+  }
+ ],
+ "spent": {
+  "gpu_hours": 0.0,
+  "usd": 0.0
+ },
+ "amendments": 0,
+ "created": "2026-12-07T00:00Z",
+ "registered": "2026-12-07T00:37Z",
+ "done_at": "",
+ "sessions": [
+  "demo-a1",
+  "33c5f969"
+ ],
+ "v1_id": "E03",
+ "reached": "running"
+}

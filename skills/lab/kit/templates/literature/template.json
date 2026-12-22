@@ -1,0 +1,44 @@
+{
+ "name": "literature",
+ "title": "Literature check",
+ "summary": "Has this been done? What is the nearest work?",
+ "when": "The novelty gate, run by the scout: at a narrative's seed and before an ab registers.",
+ "questions": [],
+ "design_fields": [
+  "date",
+  "queries",
+  "sources",
+  "nearest_work",
+  "how_this_differs"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Search",
+   "cost": "minutes",
+   "go": "the queries and sources are recorded"
+  },
+  {
+   "step": 1,
+   "question": "Read the nearest three",
+   "cost": "an hour",
+   "go": "how this differs is stated"
+  }
+ ],
+ "validity": [],
+ "detectors": {},
+ "verdict": "GO = novel; MIXED = partly done (name what is left); NO-GO = done (the hunch must change or stop)",
+ "facts": [
+  "n_sources"
+ ],
+ "figure": {
+  "kind": "none"
+ },
+ "claim_evidence": false,
+ "verdict_labels": {
+  "GO": "novel",
+  "MIXED": "partly done",
+  "NO-GO": "done",
+  "INCONCLUSIVE": "unclear"
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "name": "benchmark",
+ "title": "Benchmark",
+ "summary": "Can we build a dataset or evaluation that is valid and held out?",
+ "when": "Building an evaluation others will cite. Needs frozen splits with hashes, a contamination check and a datasheet.",
+ "questions": [],
+ "design_fields": [
+  "construction",
+  "splits",
+  "split_hashes",
+  "contamination_check",
+  "instrument",
+  "datasheet"
+ ],
+ "ladder": [
+  {
+   "step": 0,
+   "question": "Build and freeze the splits",
+   "cost": "varies",
+   "go": "hashes recorded"
+  },
+  {
+   "step": 1,
+   "question": "Contamination and validity checks",
+   "cost": "hours",
+   "go": "no overlap; the instrument is validated"
+  },
+  {
+   "step": 2,
+   "question": "Baselines on the frozen test split",
+   "cost": "varies",
+   "go": "baselines spread out (no floor or ceiling)"
+  }
+ ],
+ "validity": [
+  "no_leakage",
+  "splits_frozen",
+  "not_floor_or_ceiling"
+ ],
+ "detectors": {
+  "leakage": {}
+ },
+ "verdict": "GO if the benchmark is valid and held out; its output is cited by other experiments",
+ "facts": [
+  "n_items",
+  "baseline_spread"
+ ],
+ "figure": {
+  "kind": "baselines",
+  "facts": [
+   "baseline_spread"
+  ]
+ },
+ "claim_evidence": false
+}

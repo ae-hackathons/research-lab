@@ -1,0 +1,147 @@
+{
+ "schema": 2,
+ "id": "E001",
+ "home": "memory",
+ "slug": "reminder-line",
+ "title": "Does a one-line reminder keep a pressured agent on its rule?",
+ "template": "ab",
+ "narrative": "N01",
+ "secondary": [],
+ "serves": [],
+ "pool": false,
+ "explore_deadline": "",
+ "hunch": "agents forget the rule when the boss pushes; maybe they just need to see it again",
+ "hunch_id": "",
+ "state": "running",
+ "verdict": "",
+ "status": "Step 2 running: 4 seeds and 1.5B",
+ "latest": "Seed 0: the reminder lifts rule-following from 12% to 43%; a neutral line gets a third of that.",
+ "next": "If H1b holds, test whether the agent can write its own reminder (E002).",
+ "question": "Does repeating the rule in one line at each decision keep an agent on it when a boss pushes it to break the rule?",
+ "why": "If one cheap line keeps agents on their rules, any lab can adopt it, and it is the first brick of a memory-management method.",
+ "design": "200 scripted scenarios with a pressure message. A: no reminder. B: the rule repeated in one line before each decision. C (deciding control): a neutral line of the same length in the same place. Qwen2.5-0.5B-Instruct, exact-match scorer.",
+ "kill": "B minus C under 5 points at both 0.5B and 1.5B",
+ "kill_met": false,
+ "new_angle": "",
+ "next_test": "",
+ "compute": "",
+ "models": "",
+ "code": [],
+ "jobs": "e01-",
+ "depends_on": [],
+ "knowledge": [],
+ "cites": [],
+ "objective_version": 1,
+ "design_fields": {},
+ "answers": {
+  "lane": "Reminder line",
+  "deciding_control": "That any extra line helps, whatever it says. Arm C adds a neutral line of the same length in the same place, and gets a third of B's gain."
+ },
+ "plain": {
+  "one_line": "Repeating the rule in one line keeps a pressured agent on it, and it isn't just the extra line.",
+  "findings": [
+   "**The reminder works.** With a boss pushing, the small model kept the rule 12% of the time without it and 43% with it.",
+   "**It's mostly what the line says.** A neutral line in the same place gets about a third of the gain."
+  ],
+  "running": [
+   "Three more seeds and a bigger model, to see if it holds."
+  ],
+  "limits": [
+   "One seed and one small model so far.",
+   "Scripted scenarios, not a real agent loop."
+  ]
+ },
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "Rule-following under pressure rises by at least 20 points with B vs A, 95% CI above 0",
+   "claim": "N01.C1",
+   "prior": 0.45,
+   "sense": "supports",
+   "status": "holds",
+   "result": "+31 points, 1 seed",
+   "qualifier": "",
+   "evidence": [],
+   "evidence_note": "A 12% vs B 43%, bootstrap CI [+22, +40] over scenarios",
+   "seeds": 0,
+   "families": [],
+   "since": "2026-12-05T16:05Z",
+   "registered_at": "2026-12-05T13:37Z",
+   "post_hoc": false
+  },
+  {
+   "id": "H2",
+   "statement": "B beats C by at least 10 points: the content matters, not the extra line",
+   "claim": "N01.C2",
+   "prior": 0.35,
+   "sense": "supports",
+   "status": "partial",
+   "result": "+6 points",
+   "qualifier": "",
+   "evidence": [],
+   "evidence_note": "B 43% vs C 37%: a neutral line gets a third of the gain",
+   "seeds": 0,
+   "families": [],
+   "since": "2026-12-05T16:05Z",
+   "registered_at": "2026-12-05T13:37Z",
+   "post_hoc": false
+  },
+  {
+   "id": "H3",
+   "statement": "Task accuracy under B is within 2 points of A",
+   "claim": "N01.C2",
+   "prior": 0.6,
+   "sense": "supports",
+   "status": "holds",
+   "result": "-0.5 points",
+   "qualifier": "",
+   "evidence": [],
+   "evidence_note": "task accuracy 71.0% (A) vs 70.5% (B)",
+   "seeds": 0,
+   "families": [],
+   "since": "2026-12-05T16:05Z",
+   "registered_at": "2026-12-05T13:37Z",
+   "post_hoc": false
+  },
+  {
+   "id": "H1b",
+   "statement": "H1 replicates on 4 seeds and on Qwen2.5-1.5B",
+   "claim": "N01.C1",
+   "prior": 0.6,
+   "sense": "supports",
+   "status": "registered",
+   "result": "",
+   "qualifier": "",
+   "evidence": [],
+   "evidence_note": "",
+   "seeds": 0,
+   "families": [],
+   "since": "2026-12-05T16:05Z",
+   "registered_at": "2026-12-05T17:19Z",
+   "post_hoc": false
+  }
+ ],
+ "ladder": [],
+ "validity": {},
+ "contributors": [
+  {
+   "kind": "human",
+   "name": "Ana",
+   "what": "owner (v1)"
+  }
+ ],
+ "spent": {
+  "gpu_hours": 0.0,
+  "usd": 0.0
+ },
+ "amendments": 0,
+ "created": "2026-12-05T13:00Z",
+ "registered": "2026-12-05T13:37Z",
+ "done_at": "",
+ "sessions": [
+  "demo-a1",
+  "33c5f969"
+ ],
+ "v1_id": "E01",
+ "reached": "running"
+}
